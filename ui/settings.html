@@ -1,0 +1,199 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>SnapPin Settings</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <style>
+    body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    header {
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px 22px; border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    header img { width: 34px; height: 34px; border-radius: 8px; }
+    header h1 { margin: 0; font-size: 16px; font-weight: 600; }
+    header p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .ver { margin-left: auto; font-size: 12px; color: var(--muted); font-family: var(--mono); }
+
+    main { flex: 1; overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 13px;
+    }
+    .card h2 {
+      margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.6px; color: var(--muted);
+    }
+    .row {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .row-col { display: flex; flex-direction: column; gap: 6px; }
+    .label { font-weight: 500; }
+    .desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .input-group { display: flex; gap: 6px; align-items: center; }
+    .input-group input { flex: 1; min-width: 0; }
+
+    .hk-input {
+      width: 210px; text-align: center; font-family: var(--mono); font-size: 12.5px;
+      cursor: pointer;
+    }
+    .hk-input.recording {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+      color: var(--accent);
+    }
+    #tplPreview { font-family: var(--mono); font-size: 11.5px; color: var(--accent); }
+
+    #banner {
+      display: none; padding: 9px 12px; border-radius: 8px; font-size: 12.5px;
+      margin: 0 22px 10px;
+    }
+    #banner.ok { display: block; background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 35%, transparent); }
+    #banner.warn { display: block; background: color-mix(in srgb, #ff9f0a 16%, transparent); color: #ffb340; border: 1px solid color-mix(in srgb, #ff9f0a 35%, transparent); }
+    #banner.err { display: block; background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); }
+
+    footer {
+      display: flex; align-items: center; gap: 8px;
+      padding: 12px 22px; border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    footer .spacer { flex: 1; }
+  </style>
+</head>
+<body class="themed">
+  <header>
+    <img src="icon.svg" alt="SnapPin" />
+    <div>
+      <h1 data-i18n="settingsTitle">SnapPin Settings</h1>
+      <p data-i18n="settingsSub"></p>
+    </div>
+    <span class="ver" id="ver"></span>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2 data-i18n="secGeneral"></h2>
+      <div class="row">
+        <div class="label" data-i18n="language"></div>
+        <select id="language" style="width:160px">
+          <option value="auto" data-i18n="langAuto"></option>
+          <option value="zh">简体中文</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div class="row">
+        <div>
+          <div class="label" data-i18n="autostart"></div>
+          <div class="desc" data-i18n="autostartDesc"></div>
+        </div>
+        <label class="switch"><input type="checkbox" id="autostart" /><span></span></label>
+      </div>
+      <div class="row">
+        <div class="label" data-i18n="defaultAction"></div>
+        <select id="defaultAction" style="width:180px">
+          <option value="pin" data-i18n="actPin"></option>
+          <option value="copy" data-i18n="actCopy"></option>
+          <option value="save" data-i18n="actSave"></option>
+        </select>
+      </div>
+      <div class="row">
+        <div>
+          <div class="label" data-i18n="copyOnPin"></div>
+          <div class="desc" data-i18n="copyOnPinDesc"></div>
+        </div>
+        <label class="switch"><input type="checkbox" id="copyOnPin" /><span></span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="secHotkeys"></h2>
+      <div class="row">
+        <div class="label" data-i18n="hkCapture"></div>
+        <div class="input-group">
+          <input type="text" readonly class="hk-input" id="captureHotkey" />
+          <button class="btn sm" data-clear="captureHotkey" data-i18n="hkClear"></button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="label" data-i18n="hkPin"></div>
+        <div class="input-group">
+          <input type="text" readonly class="hk-input" id="pinHotkey" />
+          <button class="btn sm" data-clear="pinHotkey" data-i18n="hkClear"></button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="label" data-i18n="hkTogglePins"></div>
+        <div class="input-group">
+          <input type="text" readonly class="hk-input" id="togglePinsHotkey" />
+          <button class="btn sm" data-clear="togglePinsHotkey" data-i18n="hkClear"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="secCapture"></h2>
+      <div class="row">
+        <div>
+          <div class="label" data-i18n="showMagnifier"></div>
+          <div class="desc" data-i18n="showMagnifierDesc"></div>
+        </div>
+        <label class="switch"><input type="checkbox" id="showMagnifier" /><span></span></label>
+      </div>
+      <div class="row">
+        <div>
+          <div class="label" data-i18n="detectWindows"></div>
+          <div class="desc" data-i18n="detectWindowsDesc"></div>
+        </div>
+        <label class="switch"><input type="checkbox" id="detectWindows" /><span></span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="secStorage"></h2>
+      <div class="row-col">
+        <div class="label" data-i18n="historyDir"></div>
+        <div class="input-group">
+          <input type="text" id="historyDirectory" />
+          <button class="btn sm" id="browseHist" data-i18n="browse"></button>
+          <button class="btn sm" id="openHist" data-i18n="openFolder"></button>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="label" data-i18n="historyLimit"></div>
+          <div class="desc" data-i18n="historyLimitDesc"></div>
+        </div>
+        <input type="number" id="historyLimit" min="0" max="1000" style="width:92px" />
+      </div>
+      <div class="row-col">
+        <div class="label" data-i18n="autoSaveDir"></div>
+        <div class="input-group">
+          <input type="text" id="autoSaveDirectory" />
+          <button class="btn sm" id="browseAuto" data-i18n="browse"></button>
+          <button class="btn sm" id="openAuto" data-i18n="openFolder"></button>
+        </div>
+      </div>
+      <div class="row-col">
+        <div class="label" data-i18n="fileTemplate"></div>
+        <input type="text" id="fileNameTemplate" />
+        <div class="desc"><span data-i18n="fileTemplateDesc"></span> · <span data-i18n="preview"></span><span id="tplPreview"></span></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="banner"></div>
+
+  <footer>
+    <button class="btn sm" id="btnDefaults" data-i18n="btnDefaults"></button>
+    <button class="btn sm" id="btnCapture" data-i18n="btnCaptureNow"></button>
+    <button class="btn sm" id="btnHistory" data-i18n="btnOpenHistory"></button>
+    <div class="spacer"></div>
+    <button class="btn primary" id="btnSave" data-i18n="btnSaveSettings"></button>
+  </footer>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/settings.js"></script>
+</body>
+</html>

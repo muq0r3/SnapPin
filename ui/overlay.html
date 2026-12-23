@@ -1,0 +1,209 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>SnapPin</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #000;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    #view {
+      position: fixed; inset: 0; width: 100vw; height: 100vh; display: block;
+      cursor: crosshair;
+    }
+    #hint {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(16, 19, 26, 0.82); color: #eef2f8;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px; letter-spacing: 0.2px;
+      pointer-events: none; backdrop-filter: blur(8px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+    #dim {
+      position: fixed; display: none;
+      padding: 3px 8px; border-radius: 6px;
+      background: rgba(16, 19, 26, 0.88); color: #fff;
+      font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      pointer-events: none; white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    #mag {
+      position: fixed; display: none; pointer-events: none;
+      width: 148px; border-radius: 10px; overflow: hidden;
+      background: rgba(16, 19, 26, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      color: #eef2f8;
+    }
+    #magCanvas { display: block; width: 148px; height: 112px; image-rendering: pixelated; }
+    #magInfo {
+      padding: 6px 8px; font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      line-height: 1.45; border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    #magSwatch {
+      display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+      vertical-align: -1px; margin-right: 5px;
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+    #magHint { color: #8ea0be; font-size: 10px; margin-top: 2px; }
+
+    #toolbar {
+      position: fixed; display: none; flex-direction: column; gap: 6px;
+      z-index: 20; pointer-events: auto;
+    }
+    .bar {
+      display: flex; align-items: center; gap: 2px;
+      padding: 4px 6px; border-radius: 10px;
+      background: rgba(20, 24, 33, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(10px);
+    }
+    .bar-sub { align-self: flex-start; gap: 6px; padding: 4px 8px; }
+    .tbtn {
+      width: 30px; height: 30px; border: none; border-radius: 7px;
+      background: transparent; color: #dbe4f3; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0; transition: background 0.12s, color 0.12s;
+    }
+    .tbtn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+    .tbtn.active { background: #3b82f6; color: #fff; }
+    .tbtn.act-pin { background: #3b82f6; color: #fff; width: auto; padding: 0 11px; gap: 5px; font-size: 12.5px; font-weight: 500; }
+    .tbtn.act-pin:hover { background: #5496ff; }
+    .tbtn.act-text { width: auto; padding: 0 9px; gap: 4px; font-size: 12.5px; }
+    .tbtn.act-cancel:hover { background: rgba(255, 84, 96, 0.25); color: #ff6b76; }
+    .tbtn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+    .sep { width: 1px; height: 18px; background: rgba(255,255,255,0.14); margin: 0 4px; }
+
+    .swatch {
+      width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent;
+      cursor: pointer; padding: 0; transition: transform 0.1s;
+    }
+    .swatch:hover { transform: scale(1.15); }
+    .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px #3b82f6; }
+
+    .szbtn {
+      width: 24px; height: 24px; border-radius: 6px; border: none;
+      background: transparent; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .szbtn:hover { background: rgba(255,255,255,0.12); }
+    .szbtn.active { background: rgba(59, 130, 246, 0.35); }
+    .szbtn i { display: block; border-radius: 50%; background: #eef2f8; }
+
+    #textEditor {
+      position: fixed; display: none; z-index: 25;
+      background: rgba(16, 19, 26, 0.35);
+      border: 1.5px dashed rgba(255,255,255,0.85);
+      border-radius: 4px; padding: 2px 5px;
+      outline: none; resize: none; overflow: hidden;
+      min-width: 60px; min-height: 26px; line-height: 1.25;
+      white-space: pre;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-weight: 600;
+      user-select: text;
+    }
+
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      padding: 7px 14px; border-radius: 999px;
+      background: rgba(16, 19, 26, 0.92); color: #fff;
+      border: 1px solid rgba(255,255,255,0.15);
+      font-size: 12.5px; pointer-events: none; opacity: 0;
+      transition: opacity 0.16s; z-index: 30;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="hint"></div>
+  <div id="dim"></div>
+
+  <div id="mag">
+    <canvas id="magCanvas" width="148" height="112"></canvas>
+    <div id="magInfo">
+      <div id="magPos"></div>
+      <div><span id="magSwatch"></span><span id="magHex"></span></div>
+      <div id="magRgb"></div>
+      <div id="magHint">C: HEX · Shift+C: RGB</div>
+    </div>
+  </div>
+
+  <div id="toolbar">
+    <div class="bar" id="mainBar">
+      <button class="tbtn active" data-tool="select">
+        <svg viewBox="0 0 24 24"><path d="M5 3l14 9-6.5 1.8L9.5 20z"/></svg>
+      </button>
+      <button class="tbtn" data-tool="rect">
+        <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/></svg>
+      </button>
+      <button class="tbtn" data-tool="ellipse">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></svg>
+      </button>
+      <button class="tbtn" data-tool="line">
+        <svg viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5"/></svg>
+      </button>
+      <button class="tbtn" data-tool="arrow">
+        <svg viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="11 5 19 5 19 13"/></svg>
+      </button>
+      <button class="tbtn" data-tool="pen">
+        <svg viewBox="0 0 24 24"><path d="M4 20l4.5-1 11-11-3.5-3.5-11 11z"/><path d="M13.5 6.5l3.5 3.5"/></svg>
+      </button>
+      <button class="tbtn" data-tool="highlight">
+        <svg viewBox="0 0 24 24"><path d="M9 11l6-6 4 4-6 6H9v-4z"/><path d="M4 20h16"/></svg>
+      </button>
+      <button class="tbtn" data-tool="mosaic">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="5" height="5" fill="currentColor" stroke="none"/><rect x="14" y="4" width="5" height="5" fill="currentColor" stroke="none"/><rect x="9" y="9" width="5" height="5" fill="currentColor" stroke="none"/><rect x="4" y="14" width="5" height="5" fill="currentColor" stroke="none"/><rect x="14" y="14" width="5" height="5" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button class="tbtn" data-tool="step">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" stroke="none">1</text></svg>
+      </button>
+      <button class="tbtn" data-tool="text">
+        <svg viewBox="0 0 24 24"><path d="M5 6V4h14v2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="9" y1="20" x2="15" y2="20"/></svg>
+      </button>
+      <span class="sep"></span>
+      <button class="tbtn" id="btnUndo">
+        <svg viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+      </button>
+      <button class="tbtn" id="btnRedo">
+        <svg viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+      </button>
+      <span class="sep"></span>
+      <button class="tbtn act-text" id="btnSave">
+        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span data-i18n="btnSave"></span>
+      </button>
+      <button class="tbtn act-text" id="btnCopy">
+        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span data-i18n="btnCopy"></span>
+      </button>
+      <button class="tbtn act-pin" id="btnPin">
+        <svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>
+        <span data-i18n="btnPin"></span>
+      </button>
+      <button class="tbtn act-cancel" id="btnCancel">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="bar bar-sub" id="subBar" style="display:none">
+      <div id="sizes" style="display:flex;align-items:center;gap:2px"></div>
+      <span class="sep"></span>
+      <div id="colors" style="display:flex;align-items:center;gap:6px"></div>
+    </div>
+  </div>
+
+  <textarea id="textEditor" rows="1"></textarea>
+  <div id="toast"></div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/overlay.js"></script>
+</body>
+</html>
