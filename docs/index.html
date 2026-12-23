@@ -377,7 +377,7 @@
     <section class="hero">
       <div class="hero-head">
         <img class="hero-icon" src="icon.svg" alt="SnapPin icon" />
-        <div class="hero-meta">v1.0.0 · Rust / Tauri 2 · MIT</div>
+        <div class="hero-meta">v1.0.1 · Rust / Tauri 2 · MIT</div>
       </div>
       <h1 data-i18n="h1">把截图贴在手边，干完活随手关掉。</h1>
       <p data-i18n="lead">
@@ -530,23 +530,23 @@
 
         <div class="panel active" id="os-win">
           <p data-i18n="instWin">运行 <code>SnapPin_*_x64-setup.exe</code> 或 <code>.msi</code> 完成安装；需要卸载时直接在「设置 → 应用」中卸载 SnapPin 即可。</p>
-          <div class="codebox" data-copy="winget / installer"># 安装：双击 SnapPin_1.0.0_x64-setup.exe（或 .msi）
+          <div class="codebox" data-copy="winget / installer"># 安装：双击 SnapPin_1.0.1_x64-setup.exe（或 .msi）
 # 卸载：Windows 设置 → 应用 → SnapPin → 卸载</div>
         </div>
 
         <div class="panel" id="os-mac">
           <p data-i18n="instMac">打开 Universal <code>.dmg</code>（原生支持 Apple Silicon 与 Intel），将 SnapPin 拖入 Applications；首次截图需在「系统设置 → 隐私与安全性 → 录屏」勾选授权。</p>
-          <div class="codebox"># 安装：打开 SnapPin_1.0.0_universal.dmg 拖入 /Applications
+          <div class="codebox"># 安装：打开 SnapPin_1.0.1_universal.dmg 拖入 /Applications
 # 卸载：将 /Applications/SnapPin.app 移入废纸篓</div>
         </div>
 
         <div class="panel" id="os-linux">
           <p data-i18n="instLinux">提供 <code>.deb</code>、<code>.rpm</code> 原生系统包与便携 <code>.AppImage</code>：</p>
-          <div class="codebox"><button class="copy-btn" id="copyLinux" data-i18n="copy">复制</button>sudo apt install ./SnapPin_1.0.0_amd64.deb
+          <div class="codebox"><button class="copy-btn" id="copyLinux" data-i18n="copy">复制</button>sudo apt install ./SnapPin_1.0.1_amd64.deb
 sudo apt remove snap-pin
 
 # Fedora / RHEL
-sudo dnf install ./SnapPin-1.0.0-1.x86_64.rpm
+sudo dnf install ./SnapPin-1.0.1-1.x86_64.rpm
 sudo dnf remove snap-pin</div>
         </div>
       </div>
@@ -703,7 +703,7 @@ sudo dnf remove snap-pin</div>
     setOS(detectedOS);
 
     document.getElementById("copyLinux").addEventListener("click", (e) => {
-      const cmd = "sudo apt install ./SnapPin_1.0.0_amd64.deb\nsudo apt remove snap-pin";
+      const cmd = "sudo apt install ./SnapPin_1.0.1_amd64.deb\nsudo apt remove snap-pin";
       navigator.clipboard?.writeText(cmd);
       e.target.textContent = STR[lang].copied;
       setTimeout(() => (e.target.textContent = STR[lang].copy), 1400);

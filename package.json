@@ -1,7 +1,7 @@
 {
   "name": "snappin",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Lightweight cross-platform screenshot & pin tool",
   "license": "MIT",
   "scripts": {
