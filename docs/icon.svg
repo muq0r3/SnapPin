@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5B6CFF"/>
+      <stop offset="0.55" stop-color="#3E8BFF"/>
+      <stop offset="1" stop-color="#19C3E6"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E9F0FF"/>
+    </linearGradient>
+    <linearGradient id="photo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7FD3FF"/>
+      <stop offset="1" stop-color="#4C7BFF"/>
+    </linearGradient>
+    <radialGradient id="pinHead" cx="0.38" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#FF9A8B"/>
+      <stop offset="0.6" stop-color="#FF5A5F"/>
+      <stop offset="1" stop-color="#D93A4A"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#0B1E5B" flood-opacity="0.35"/>
+    </filter>
+    <filter id="pinShadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="6" dy="14" stdDeviation="10" flood-color="#5A0F1E" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- background squircle -->
+  <rect x="64" y="64" width="896" height="896" rx="210" fill="url(#bg)"/>
+  <rect x="64" y="64" width="896" height="896" rx="210" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="6"/>
+
+  <!-- selection corner brackets -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" opacity="0.95">
+    <path d="M206 330 V226 H310"/>
+    <path d="M714 226 H818 V330"/>
+    <path d="M818 694 V798 H714"/>
+    <path d="M310 798 H206 V694"/>
+  </g>
+
+  <!-- pinned photo card -->
+  <g transform="rotate(-6 512 540)" filter="url(#shadow)">
+    <rect x="300" y="340" width="424" height="380" rx="38" fill="url(#card)"/>
+    <rect x="336" y="376" width="352" height="250" rx="20" fill="url(#photo)"/>
+    <!-- mountains + sun -->
+    <path d="M336 590 L438 488 L512 560 L566 512 L688 612 V606 Q688 626 668 626 H356 Q336 626 336 606 Z" fill="#FFFFFF" fill-opacity="0.9"/>
+    <circle cx="612" cy="440" r="30" fill="#FFE27A"/>
+    <rect x="336" y="652" width="200" height="22" rx="11" fill="#C7D3F5"/>
+  </g>
+
+  <!-- pushpin -->
+  <g filter="url(#pinShadow)">
+    <path d="M512 330 L512 410" stroke="#8A97B8" stroke-width="16" stroke-linecap="round"/>
+    <circle cx="512" cy="300" r="70" fill="url(#pinHead)"/>
+    <ellipse cx="490" cy="276" rx="22" ry="14" fill="#FFFFFF" fill-opacity="0.55" transform="rotate(-30 490 276)"/>
+  </g>
+</svg>

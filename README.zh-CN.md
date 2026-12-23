@@ -1,100 +1,76 @@
-# SnapPin
+<p align="center">
+  <img src="assets/icon.svg" width="96" height="96" alt="SnapPin 图标" />
+</p>
 
-![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white)
-![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.7.2-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![WinForms](https://img.shields.io/badge/WinForms-Desktop-0A84FF?style=for-the-badge)
-![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)
-![Release](https://img.shields.io/badge/release-v0.1.0-2ea44f?style=for-the-badge)
-![License](https://img.shields.io/github/license/muq0r3/SnapPin?style=for-the-badge)
+<h1 align="center">SnapPin</h1>
 
-[English](README.md) · **简体中文**
+<p align="center">
+  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="https://muq0r3.github.io/SnapPin/">项目主页</a>
+</p>
 
-工作时想让一张截图一直留在眼前。框选、标注，然后钉在最上层。
+<p align="center">
+  <img src="https://img.shields.io/badge/Rust-Tauri%202-F74C00?style=for-the-badge&logo=rust&logoColor=white" alt="Rust + Tauri 2" />
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows" />
+  <img src="https://img.shields.io/badge/macOS-Universal-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS" />
+  <img src="https://img.shields.io/badge/Linux-deb%20%7C%20rpm%20%7C%20AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux" />
+  <img src="https://img.shields.io/github/license/muq0r3/SnapPin?style=for-the-badge" alt="MIT License" />
+</p>
 
-## 它做什么
+轻量跨平台桌面截图与贴图工具：框选屏幕区域或窗口，随手标注，一键把参考图贴在所有窗口最前。全面支持 **Windows**、**macOS** 与 **Linux**，安装包仅约 5 MB。
 
-SnapPin 负责框选、标注，然后把截图钉在其他窗口上面。
+## 核心特性
 
-不需要账号，不常驻后台服务，也没有安装程序。一个 exe，加一个可选的配置文件。
+- **三平台原生应用，支持标准安装与卸载**：提供 Windows（`.exe` / `.msi`）、macOS（Universal `.dmg`）、Linux（`.deb` / `.rpm` / `.AppImage`）安装包。
+- **智能选区与放大镜取色**：悬停自动吸附窗口边界（按住 `Alt` 临时忽略），物理像素精准截取；内置实时像素放大镜与取色器，按 `C` 复制 `#RRGGBB`，`Shift+C` 复制 `rgb(...)`。
+- **10 种轻量标注工具**：选择/移动、矩形、椭圆、直线、箭头、画笔、荧光笔、可撤销马赛克、自动递增序号标注、行内文字，支持撤销/重做（`Ctrl+Z` / `Ctrl+Y`）。
+- **灵活的置顶贴图**：
+  - 拖动移动、滚轮缩放、`Ctrl+滚轮` 调节不透明度（`15%–100%`）。
+  - 顺/逆时针旋转 90°（`R` / `Shift+R`）、水平/垂直翻转（`H` / `V`）、一键重置（`0`）。
+  - 锁定位置（`L`）、置顶开关（`T`）、边框开关（`B`）、**鼠标穿透**（`X`，可在托盘一键恢复）。
+  - 全局快捷键一键隐藏 / 显示全部贴图；支持从剪贴板或本地图片文件直接贴图。
+- **缩略图历史窗口**：独立的历史记录画廊，支持日期筛选、大图预览、重新贴图/复制/另存/删除；支持延时 3 秒截图与可选的自动保存目录（含 `strftime` 文件名模板）。
+- **中英双语界面**：默认跟随系统语言，可在设置中自由切换。
 
-## 特性
+## 常用快捷键
 
-- 全局快捷键，随时截图、贴图。
-- 框选时实时显示像素尺寸。
-- 画笔、箭头、矩形、马赛克涂抹、行内文字。
-- 标注可以选中、移动、缩放、删除。
-- 贴图可以拖动、缩放、复制、保存、锁定位置。
-- 最近的截图会留在历史记录里，随时重新贴出。
-- 托盘菜单、自定义快捷键、可选开机自启。
-- Per-Monitor V2 高分屏支持，截图按物理像素获取。
-- 默认便携：历史和配置都放在程序旁边。
-
-## 用法
-
-| 操作 | 结果 |
+| 操作 / 快捷键 | 效果 |
 | --- | --- |
-| `Ctrl + Alt + A` | 框选、标注，然后选择去向 |
-| `Ctrl + Alt + P` | 把剪贴板里的图片贴出来 |
-| 拖动贴图 | 移动 |
-| 鼠标滚轮 | 缩放 |
-| 双击 / `Esc` | 关闭 |
-| 右键贴图 | 复制、保存、置顶开关、锁定、关闭 |
-| 托盘菜单 | 截图、贴图、历史记录、贴图管理、设置、开机自启、退出 |
+| `Ctrl+Alt+A`（macOS：`Ctrl+Cmd+A`） | 区域截图 / 窗口捕捉 |
+| `Ctrl+Alt+P`（macOS：`Ctrl+Cmd+P`） | 将剪贴板图片贴图置顶 |
+| `Ctrl+Alt+H`（macOS：`Ctrl+Cmd+H`） | 隐藏 / 显示全部贴图 |
+| `C` / `Shift+C`（选区时） | 复制当前像素 HEX / RGB 色值 |
+| `Enter` / `Ctrl+C` / `Ctrl+S`（标注时） | 贴图 / 复制 / 保存 |
+| 滚轮 / `Ctrl+滚轮`（贴图上） | 缩放贴图 / 调节不透明度 |
+| `R` · `H` · `V` · `L` · `T` · `X` · `B` · `0` | 旋转、翻转、锁定、置顶、鼠标穿透、边框、重置 |
+| 双击 / `Esc` | 关闭贴图或取消截图 |
 
-截图后可以选 **贴图**（复制并置顶）、**复制**（只进剪贴板）、**保存**（存为图片）或 **取消**。
+## 安装与卸载
 
-标注快捷键：`Ctrl+Z` 撤销，`Delete` 删除选中，`Enter` 贴图，`Ctrl+C` 复制，`Ctrl+S` 保存，`Esc` 取消。
+前往 [Releases](https://github.com/muq0r3/SnapPin/releases/latest) 下载对应系统的安装包：
 
-## 构建
+- **Windows**：运行 `SnapPin_*_x64-setup.exe` 或 `.msi` 安装；卸载可在「设置 → 应用」中直接移除。
+- **macOS**：打开 `SnapPin_*_universal.dmg`（同时兼容 Apple Silicon 与 Intel），将 `SnapPin.app` 拖入「应用程序」；首次截图需在「系统设置 → 隐私与安全性 → 录屏」中授权；卸载只需将应用移入废纸篓。
+- **Linux**：
+  - Ubuntu / Debian：`sudo apt install ./SnapPin_*_amd64.deb`（卸载：`sudo apt remove snap-pin`）
+  - Fedora / openSUSE：`sudo dnf install ./SnapPin-*.rpm`（卸载：`sudo dnf remove snap-pin`）
+  - 便携版：赋予 `SnapPin_*.AppImage` 可执行权限后直接运行。
 
-需要 Visual Studio 2019+，或带 .NET Framework 4.7.2 目标包的 Build Tools。
+## 从源码构建
 
-```powershell
-.\build.ps1
+需要 [Rust](https://rustup.rs)（1.77+）和 [Node.js](https://nodejs.org)（18+）。Linux 需安装以下开发库：
+
+```bash
+# Ubuntu / Debian
+sudo apt install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
+  librsvg2-dev libxdo-dev libssl-dev libpipewire-0.3-dev libspa-0.2-dev \
+  libgbm-dev libxcb-randr0-dev libclang-dev patchelf build-essential pkg-config
+
+npm install
+npm run build
 ```
 
-产物在 `SnapPin\bin\Release\SnapPin.exe`。
+生成的安装包位于 `src-tauri/target/release/bundle/`。
 
-## 配置
-
-配置在 `%APPDATA%\SnapPin\settings.json`，也可以在托盘菜单里改。
-
-```json
-{
-  "captureHotkey": "Ctrl+Alt+A",
-  "pinHotkey": "Ctrl+Alt+P",
-  "historyDirectory": ""
-}
-```
-
-`historyDirectory` 可以留空。留空时，程序目录可写就用程序目录，否则用 `%APPDATA%\SnapPin\history`。
-
-## 说明
-
-- 锁定贴图会固定位置，解锁入口在托盘。
-- 多屏混合 DPI 时，框选遮罩在副屏上可能略有拉伸，截图本身仍按该显示器的物理像素获取。
-- 未处理的异常会追加写入程序目录下的 `error.log`。
-
-## 目录结构
-
-```
-SnapPin/
-├─ SnapPin.sln
-├─ build.ps1
-└─ SnapPin/
-   ├─ Program.cs              入口、单实例、异常日志
-   ├─ SnapPinApp.cs           托盘、快捷键、截图流程、贴图
-   ├─ RegionSelectorForm.cs   全屏框选
-   ├─ AnnotatorForm.cs        标注编辑器
-   ├─ PinForm.cs              置顶贴图窗口
-   ├─ TransparentTextBox.cs   图片上的透明文字输入
-   ├─ ScreenCaptureService.cs 物理像素截图
-   ├─ ScreenMetrics.cs        DPI 与显示器几何
-   ├─ HistoryManager.cs       截图历史
-   ├─ SettingsForm.cs         快捷键与目录设置
-   └─ app.ico                 程序与托盘图标
-```
-
-## 许可证
+## 开源协议
 
 MIT © 2026 muq0r3

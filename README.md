@@ -1,99 +1,77 @@
-# SnapPin
+<p align="center">
+  <img src="assets/icon.svg" width="96" height="96" alt="SnapPin Icon" />
+</p>
 
-![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white)
-![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.7.2-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![WinForms](https://img.shields.io/badge/WinForms-Desktop-0A84FF?style=for-the-badge)
-![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)
-![Release](https://img.shields.io/badge/release-v0.1.0-2ea44f?style=for-the-badge)
-![License](https://img.shields.io/github/license/muq0r3/SnapPin?style=for-the-badge)
+<h1 align="center">SnapPin</h1>
 
-**English** · [简体中文](README.zh-CN.md)
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://muq0r3.github.io/SnapPin/">Homepage</a>
+</p>
 
-Keep a screenshot in front of you while you work. Capture a region, mark it up, pin it on top.
+<p align="center">
+  <img src="https://img.shields.io/badge/Rust-Tauri%202-F74C00?style=for-the-badge&logo=rust&logoColor=white" alt="Rust + Tauri 2" />
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows" />
+  <img src="https://img.shields.io/badge/macOS-Universal-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS" />
+  <img src="https://img.shields.io/badge/Linux-deb%20%7C%20rpm%20%7C%20AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux" />
+  <img src="https://img.shields.io/github/license/muq0r3/SnapPin?style=for-the-badge" alt="MIT License" />
+</p>
 
-## What it does
-
-SnapPin captures a region of the screen, gives you a small set of annotation tools, and keeps the result floating above other windows.
-
-No account, no background service, no installer. One exe and an optional config file.
+Keep a screenshot in front of you while you work. Capture a region or window, mark it up, and pin it above everything else — now natively on **Windows**, **macOS**, and **Linux** with a ~5 MB footprint.
 
 ## Highlights
 
-- Global hotkeys for capture and pin.
-- Region selection with live pixel dimensions.
-- Pen, arrow, rectangle, mosaic brush and inline text.
-- Annotations can be selected, moved, resized and deleted.
-- Pins can be dragged, zoomed, copied, saved and locked in place.
-- Recent screenshots stay in a history menu for quick re-pinning.
-- Tray menu, configurable hotkeys and optional autostart.
-- Per-monitor V2 DPI awareness; captures use physical pixels.
-- Portable by default: history and settings live next to the app.
+- **Cross-platform & installable**: Native installers for Windows (`.exe` / `.msi`), macOS (Universal `.dmg`), and Linux (`.deb` / `.rpm` / `.AppImage`) — install and uninstall cleanly like any native app.
+- **Smart region capture**: Auto-detects window bounds on hover (hold `Alt` to ignore), supports multi-monitor physical-pixel captures, and offers a **3-second delayed capture** from the tray.
+- **Pixel magnifier & color picker**: Live 15×11 zoomed preview while selecting; press `C` to copy `#RRGGBB` or `Shift+C` to copy `rgb(...)`.
+- **10 lightweight annotation tools**: Select/move, rectangle, ellipse, line, arrow, pen, highlighter, reversible mosaic brush, auto-incrementing numbered step badges, and inline text — with undo/redo (`Ctrl+Z` / `Ctrl+Y`).
+- **Flexible floating pins**:
+  - Drag to move, mouse wheel to zoom, `Ctrl+wheel` to adjust opacity (`15%–100%`).
+  - Rotate 90° (`R` / `Shift+R`), flip horizontally/vertically (`H` / `V`), reset (`0`).
+  - Lock position (`L`), toggle always-on-top (`T`), toggle border (`B`), and **click-through mode** (`X`, undo from tray).
+  - Global shortcut to hide/show all pins at once.
+  - Pin images from the clipboard or from local files.
+- **Thumbnail history window**: Filterable thumbnail gallery with lightbox preview to re-pin, copy, save, or delete captures, plus optional auto-save folder with `strftime` filename templates.
+- **Bilingual UI**: English and Simplified Chinese, automatically following system language.
 
-## Usage
+## Shortcuts
 
-| Action | Result |
+| Shortcut / Action | Result |
 | --- | --- |
-| `Ctrl + Alt + A` | Select a region, annotate, then choose an outcome |
-| `Ctrl + Alt + P` | Pin the image currently in the clipboard |
-| Drag a pin | Move it |
-| Mouse wheel | Zoom it |
-| Double-click / `Esc` | Close it |
-| Right-click a pin | Copy, save, toggle topmost, lock, close |
-| Tray menu | Capture, pin, history, pin manager, settings, autostart, exit |
+| `Ctrl+Alt+A` (`Ctrl+Cmd+A` on macOS) | Capture region / window |
+| `Ctrl+Alt+P` (`Ctrl+Cmd+P` on macOS) | Pin image from clipboard |
+| `Ctrl+Alt+H` (`Ctrl+Cmd+H` on macOS) | Hide / show all pins |
+| `C` / `Shift+C` (while selecting) | Copy hovered pixel HEX / RGB color |
+| `Enter` / `Ctrl+C` / `Ctrl+S` (in editor) | Pin / Copy / Save |
+| `Wheel` / `Ctrl+Wheel` (on a pin) | Zoom / adjust opacity |
+| `R` · `H` · `V` · `L` · `T` · `X` · `B` · `0` | Rotate, flip, lock, topmost, click-through, border, reset |
+| Double-click / `Esc` | Close pin or cancel capture |
 
-After a capture you can **Pin** (copy and pin), **Copy** (clipboard only), **Save** (image file) or **Cancel**.
+## Install & Uninstall
 
-Editor shortcuts: `Ctrl+Z` undo, `Delete` delete selection, `Enter` pin, `Ctrl+C` copy, `Ctrl+S` save, `Esc` cancel.
+Download the latest installer from [Releases](https://github.com/muq0r3/SnapPin/releases/latest):
 
-## Build
+- **Windows**: Run `SnapPin_*_x64-setup.exe` or `.msi`. Uninstall via *Settings → Apps*.
+- **macOS**: Open `SnapPin_*_universal.dmg` and drag `SnapPin.app` into `/Applications`. Grant *Screen Recording* permission on first capture. Uninstall by moving `SnapPin.app` to Trash.
+- **Linux**:
+  - Debian / Ubuntu: `sudo apt install ./SnapPin_*_amd64.deb` (uninstall: `sudo apt remove snap-pin`)
+  - Fedora / openSUSE: `sudo dnf install ./SnapPin-*.rpm` (uninstall: `sudo dnf remove snap-pin`)
+  - Portable: make `SnapPin_*.AppImage` executable and run it.
 
-Visual Studio 2019+ or Build Tools with the .NET Framework 4.7.2 targeting pack.
+## Build from Source
 
-```powershell
-.\build.ps1
+Requires [Rust](https://rustup.rs) (1.77+) and [Node.js](https://nodejs.org) (18+). On Linux, install the WebKitGTK / GTK3 / PipeWire development headers:
+
+```bash
+# Ubuntu / Debian
+sudo apt install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
+  librsvg2-dev libxdo-dev libssl-dev libpipewire-0.3-dev libspa-0.2-dev \
+  libgbm-dev libxcb-randr0-dev libclang-dev patchelf build-essential pkg-config
+
+npm install
+npm run build
 ```
 
-The exe lands in `SnapPin\bin\Release\SnapPin.exe`.
-
-## Configuration
-
-Settings are stored in `%APPDATA%\SnapPin\settings.json` and can also be edited from the tray menu.
-
-```json
-{
-  "captureHotkey": "Ctrl+Alt+A",
-  "pinHotkey": "Ctrl+Alt+P",
-  "historyDirectory": ""
-}
-```
-
-`historyDirectory` is optional. When empty, SnapPin uses the app folder if it is writable, otherwise `%APPDATA%\SnapPin\history`.
-
-## Notes
-
-- Locking a pin freezes its position until you unlock it from the tray.
-- On mixed-DPI setups the selection overlay may look slightly stretched on a secondary monitor; the capture itself still uses that monitor's physical pixels.
-- Unhandled errors are appended to `error.log` next to the executable.
-
-## Project layout
-
-```
-SnapPin/
-├─ SnapPin.sln
-├─ build.ps1
-└─ SnapPin/
-   ├─ Program.cs              entry point, single instance, error logging
-   ├─ SnapPinApp.cs           tray, hotkeys, capture pipeline, pins
-   ├─ RegionSelectorForm.cs   full-screen region selection
-   ├─ AnnotatorForm.cs        annotation editor
-   ├─ PinForm.cs              always-on-top image window
-   ├─ TransparentTextBox.cs   inline text input over the image
-   ├─ ScreenCaptureService.cs physical-pixel screen capture
-   ├─ ScreenMetrics.cs        DPI and monitor geometry
-   ├─ HistoryManager.cs       screenshot history
-   ├─ SettingsForm.cs         hotkey and directory settings
-   └─ app.ico                 application and tray icon
-```
+Installers are generated in `src-tauri/target/release/bundle/`.
 
 ## License
 
