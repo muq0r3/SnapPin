@@ -257,6 +257,17 @@ fn default_settings() -> Settings {
 }
 
 #[tauri::command]
+fn suspend_hotkeys(app: AppHandle) {
+    let _ = app.global_shortcut().unregister_all();
+}
+
+#[tauri::command]
+fn resume_hotkeys(app: AppHandle, state: State<'_, AppState>) -> Vec<String> {
+    let s = state.settings.lock().unwrap().clone();
+    register_hotkeys(&app, &s)
+}
+
+#[tauri::command]
 fn save_settings(
     app: AppHandle,
     state: State<'_, AppState>,
@@ -640,7 +651,11 @@ pub fn run() {
         .on_window_event(|window, event| {
             if let WindowEvent::Destroyed = event {
                 let label = window.label();
-                if let Some(id) = label
+                if label == "settings" {
+                    let app = window.app_handle();
+                    let s = app.state::<AppState>().settings.lock().unwrap().clone();
+                    let _ = register_hotkeys(app, &s);
+                } else if let Some(id) = label
                     .strip_prefix(pins::PIN_PREFIX)
                     .and_then(|s| s.parse::<u32>().ok())
                 {
@@ -654,6 +669,8 @@ pub fn run() {
             get_lang,
             get_settings,
             default_settings,
+            suspend_hotkeys,
+            resume_hotkeys,
             save_settings,
             get_autostart,
             set_autostart,

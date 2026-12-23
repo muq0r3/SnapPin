@@ -8,26 +8,29 @@
     body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     header {
       display: flex; align-items: center; gap: 12px;
-      padding: 16px 22px; border-bottom: 1px solid var(--border);
+      padding: 15px 22px; border-bottom: 1px solid var(--border);
       background: var(--surface);
     }
     header img { width: 34px; height: 34px; border-radius: 8px; }
-    header h1 { margin: 0; font-size: 16px; font-weight: 600; }
+    header h1 { margin: 0; font-size: 15.5px; font-weight: 600; }
     header p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
     .ver { margin-left: auto; font-size: 12px; color: var(--muted); font-family: var(--mono); }
 
-    main { flex: 1; overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 16px; }
+    main { flex: 1; overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 15px; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 14px 16px;
       display: flex; flex-direction: column; gap: 13px;
     }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
     .card h2 {
-      margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase;
+      margin: 0; font-size: 11.5px; font-weight: 600; text-transform: uppercase;
       letter-spacing: 0.6px; color: var(--muted);
     }
     .row {
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
     }
     .row-col { display: flex; flex-direction: column; gap: 6px; }
     .label { font-weight: 500; }
@@ -35,31 +38,83 @@
     .input-group { display: flex; gap: 6px; align-items: center; }
     .input-group input { flex: 1; min-width: 0; }
 
-    .hk-input {
-      width: 210px; text-align: center; font-family: var(--mono); font-size: 12.5px;
-      cursor: pointer;
+    /* Shortcut Presets & Keycap Recorder */
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .preset-btn {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      border: 1px solid var(--border-strong); background: var(--surface-2);
+      color: var(--muted); cursor: pointer; transition: all 0.14s;
     }
-    .hk-input.recording {
-      border-color: var(--accent);
-      background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
-      color: var(--accent);
+    .preset-btn:hover { color: var(--text); border-color: var(--accent); }
+    .preset-btn.active {
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      border-color: var(--accent); color: var(--accent);
     }
-    #tplPreview { font-family: var(--mono); font-size: 11.5px; color: var(--accent); }
 
-    #banner {
-      display: none; padding: 9px 12px; border-radius: 8px; font-size: 12.5px;
-      margin: 0 22px 10px;
+    .hk-row {
+      display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px;
+      padding: 6px 0;
     }
-    #banner.ok { display: block; background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 35%, transparent); }
-    #banner.warn { display: block; background: color-mix(in srgb, #ff9f0a 16%, transparent); color: #ffb340; border: 1px solid color-mix(in srgb, #ff9f0a 35%, transparent); }
-    #banner.err { display: block; background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); }
+    .hk-row + .hk-row { border-top: 1px solid var(--border); padding-top: 11px; }
+    .hk-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .hk-status {
+      font-size: 11.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .hk-status.ok { color: var(--success); }
+    .hk-status.err { color: var(--danger); }
+    .hk-status.off { color: var(--muted); }
+
+    .hk-controls { display: flex; align-items: center; gap: 5px; }
+    .hk-box {
+      min-width: 196px; height: 34px; padding: 0 10px;
+      border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--surface-2); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      outline: none; transition: border-color 0.14s, box-shadow 0.14s, background 0.14s;
+    }
+    .hk-box:hover { border-color: var(--accent); }
+    .hk-box.recording {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent);
+    }
+    .hk-box.conflict {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 20%, transparent);
+    }
+    .hk-box .cap {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 22px; height: 22px; padding: 0 6px; border-radius: 5px;
+      font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      box-shadow: 0 1px 0 var(--border-strong);
+      color: var(--text);
+    }
+    .hk-box.recording .cap { border-color: var(--accent); color: var(--accent); }
+    .hk-box .plus { font-size: 11px; color: var(--muted); }
+    .hk-box .placeholder { font-size: 12px; color: var(--muted); }
+    .hk-box.recording .placeholder { color: var(--accent); font-weight: 500; }
+
+    .icon-btn {
+      width: 28px; height: 28px; border-radius: 7px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.12s, color 0.12s;
+    }
+    .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+    .icon-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    #tplPreview { font-family: var(--mono); font-size: 11.5px; color: var(--accent); }
 
     footer {
       display: flex; align-items: center; gap: 8px;
-      padding: 12px 22px; border-top: 1px solid var(--border);
+      padding: 11px 22px; border-top: 1px solid var(--border);
       background: var(--surface);
     }
     footer .spacer { flex: 1; }
+    #saveState { font-size: 12px; color: var(--muted); transition: opacity 0.2s; }
+    #saveState.ok { color: var(--success); }
+    #saveState.err { color: var(--danger); }
   </style>
 </head>
 <body class="themed">
@@ -73,6 +128,53 @@
   </header>
 
   <main>
+    <section class="card">
+      <div class="card-head">
+        <h2 data-i18n="secHotkeys"></h2>
+        <div class="presets" id="presets"></div>
+      </div>
+
+      <div>
+        <div class="hk-row" data-hk="captureHotkey">
+          <div class="hk-meta">
+            <span class="label" data-i18n="hkCapture"></span>
+            <span class="hk-status" data-status="captureHotkey"></span>
+          </div>
+          <div class="hk-controls">
+            <button type="button" class="hk-box" id="hk-captureHotkey"></button>
+            <button type="button" class="icon-btn" data-reset="captureHotkey"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>
+            <button type="button" class="icon-btn" data-clear="captureHotkey"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+          </div>
+        </div>
+
+        <div class="hk-row" data-hk="pinHotkey">
+          <div class="hk-meta">
+            <span class="label" data-i18n="hkPin"></span>
+            <span class="hk-status" data-status="pinHotkey"></span>
+          </div>
+          <div class="hk-controls">
+            <button type="button" class="hk-box" id="hk-pinHotkey"></button>
+            <button type="button" class="icon-btn" data-reset="pinHotkey"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>
+            <button type="button" class="icon-btn" data-clear="pinHotkey"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+          </div>
+        </div>
+
+        <div class="hk-row" data-hk="togglePinsHotkey">
+          <div class="hk-meta">
+            <span class="label" data-i18n="hkTogglePins"></span>
+            <span class="hk-status" data-status="togglePinsHotkey"></span>
+          </div>
+          <div class="hk-controls">
+            <button type="button" class="hk-box" id="hk-togglePinsHotkey"></button>
+            <button type="button" class="icon-btn" data-reset="togglePinsHotkey"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>
+            <button type="button" class="icon-btn" data-clear="togglePinsHotkey"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="desc" data-i18n="hkTip"></div>
+    </section>
+
     <section class="card">
       <h2 data-i18n="secGeneral"></h2>
       <div class="row">
@@ -104,31 +206,6 @@
           <div class="desc" data-i18n="copyOnPinDesc"></div>
         </div>
         <label class="switch"><input type="checkbox" id="copyOnPin" /><span></span></label>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2 data-i18n="secHotkeys"></h2>
-      <div class="row">
-        <div class="label" data-i18n="hkCapture"></div>
-        <div class="input-group">
-          <input type="text" readonly class="hk-input" id="captureHotkey" />
-          <button class="btn sm" data-clear="captureHotkey" data-i18n="hkClear"></button>
-        </div>
-      </div>
-      <div class="row">
-        <div class="label" data-i18n="hkPin"></div>
-        <div class="input-group">
-          <input type="text" readonly class="hk-input" id="pinHotkey" />
-          <button class="btn sm" data-clear="pinHotkey" data-i18n="hkClear"></button>
-        </div>
-      </div>
-      <div class="row">
-        <div class="label" data-i18n="hkTogglePins"></div>
-        <div class="input-group">
-          <input type="text" readonly class="hk-input" id="togglePinsHotkey" />
-          <button class="btn sm" data-clear="togglePinsHotkey" data-i18n="hkClear"></button>
-        </div>
       </div>
     </section>
 
@@ -183,14 +260,12 @@
     </section>
   </main>
 
-  <div id="banner"></div>
-
   <footer>
     <button class="btn sm" id="btnDefaults" data-i18n="btnDefaults"></button>
     <button class="btn sm" id="btnCapture" data-i18n="btnCaptureNow"></button>
     <button class="btn sm" id="btnHistory" data-i18n="btnOpenHistory"></button>
     <div class="spacer"></div>
-    <button class="btn primary" id="btnSave" data-i18n="btnSaveSettings"></button>
+    <span id="saveState"></span>
   </footer>
 
   <script src="js/i18n.js"></script>

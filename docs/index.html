@@ -3,550 +3,992 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SnapPin — 轻量跨平台截图与贴图工具</title>
-  <meta name="description" content="Keep a screenshot in front of you while you work. Lightweight cross-platform screenshot, annotation and always-on-top pin utility for Windows, macOS, and Linux." />
+  <title>SnapPin — Screenshot, annotate, pin on top</title>
+  <meta name="description" content="A lightweight cross-platform screenshot and pin tool for Windows, macOS, and Linux." />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <style>
     :root {
-      --bg: #0b0f19;
-      --bg-2: #121827;
-      --card: rgba(23, 30, 48, 0.72);
-      --border: rgba(255, 255, 255, 0.09);
-      --border-hi: rgba(114, 165, 255, 0.35);
-      --text: #eef3fb;
-      --muted: #96a4be;
-      --accent: #4c8dff;
-      --cyan: #19c3e6;
-      --coral: #ff5a5f;
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --bg: #f8f8f6;
+      --paper: #ffffff;
+      --subtle: #f1f0ec;
+      --line: #e5e4df;
+      --line-strong: #d3d1ca;
+      --ink: #161615;
+      --ink-2: #52524e;
+      --ink-3: #85847e;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 12px 32px rgba(22, 22, 21, 0.08), 0 2px 6px rgba(22, 22, 21, 0.04);
+      --shadow-pin: 0 16px 38px rgba(15, 23, 42, 0.22), 0 2px 8px rgba(15, 23, 42, 0.1);
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121211;
+        --paper: #1a1a18;
+        --subtle: #222220;
+        --line: #2a2a27;
+        --line-strong: #3b3b36;
+        --ink: #f2f1ed;
+        --ink-2: #a9a8a1;
+        --ink-3: #75746e;
+        --accent: #4c8dff;
+        --accent-hover: #6aa1ff;
+        --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.45);
+        --shadow-pin: 0 18px 44px rgba(0, 0, 0, 0.6);
+      }
     }
 
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: var(--font);
-      color: var(--text);
-      background:
-        radial-gradient(900px 500px at 15% -10%, rgba(91, 108, 255, 0.22), transparent 65%),
-        radial-gradient(750px 480px at 85% 5%, rgba(25, 195, 230, 0.16), transparent 65%),
-        var(--bg);
-      line-height: 1.6;
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--ink);
+      background: var(--bg);
       -webkit-font-smoothing: antialiased;
     }
 
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
 
-    /* Nav */
-    nav {
-      position: sticky; top: 0; z-index: 40;
-      backdrop-filter: blur(14px);
-      background: rgba(11, 15, 25, 0.78);
-      border-bottom: 1px solid var(--border);
+    /* Top bar */
+    header {
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+      position: sticky; top: 0; z-index: 30;
     }
-    .nav-inner {
-      display: flex; align-items: center; justify-content: space-between;
-      height: 62px; gap: 16px;
+    .nav {
+      height: 58px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.2px; }
-    .brand img { width: 30px; height: 30px; border-radius: 7px; }
-    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--muted); }
-    .nav-links a:hover { color: var(--text); }
-    .lang-btn {
-      padding: 5px 11px; border-radius: 999px;
-      border: 1px solid var(--border); background: rgba(255,255,255,0.05);
-      color: var(--text); cursor: pointer; font-size: 12.5px; font-weight: 500;
-      transition: border-color 0.15s, background 0.15s;
+    .brand {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-weight: 650; font-size: 15px; letter-spacing: -0.2px;
     }
-    .lang-btn:hover { border-color: var(--border-hi); background: rgba(76,141,255,0.14); }
+    .brand img { width: 24px; height: 24px; border-radius: 6px; }
+    .nav-r { display: flex; align-items: center; gap: 22px; font-size: 13.5px; color: var(--ink-2); }
+    .nav-r a:hover { color: var(--ink); }
+    .lang-switch {
+      border: 1px solid var(--line-strong);
+      background: var(--paper);
+      color: var(--ink-2);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .lang-switch:hover { color: var(--ink); border-color: var(--ink-3); }
 
     /* Hero */
     .hero {
-      padding: 72px 0 56px;
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 44px;
-      align-items: center;
+      padding: 68px 0 44px;
+      max-width: 680px;
     }
-    .pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 5px 12px; border-radius: 999px;
-      background: rgba(76, 141, 255, 0.12);
-      border: 1px solid rgba(76, 141, 255, 0.3);
-      color: #8ab8ff; font-size: 12.5px; font-weight: 500;
-      margin-bottom: 18px;
+    .hero-head {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
     }
-    .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #30d158; }
+    .hero-icon { width: 52px; height: 52px; border-radius: 13px; box-shadow: var(--shadow-sm); }
+    .hero-meta { font-size: 13px; color: var(--ink-3); font-family: var(--mono); }
     .hero h1 {
-      margin: 0 0 16px;
-      font-size: clamp(32px, 4.6vw, 48px);
-      line-height: 1.15;
-      letter-spacing: -0.8px;
-      font-weight: 800;
+      margin: 0 0 14px;
+      font-size: clamp(32px, 5vw, 46px);
+      line-height: 1.12;
+      letter-spacing: -1.1px;
+      font-weight: 700;
     }
-    .grad {
-      background: linear-gradient(110deg, #7aa2ff, #38bdf8 55%, #ff8278);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .hero p.lead {
+    .hero p {
       margin: 0 0 28px;
-      font-size: 16.5px;
-      color: var(--muted);
-      max-width: 500px;
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--ink-2);
+      max-width: 580px;
     }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+    .actions {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      margin-bottom: 14px;
+    }
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 12px 22px; border-radius: 11px; font-weight: 600; font-size: 14.5px;
-      border: 1px solid var(--border); background: rgba(255,255,255,0.05);
-      transition: transform 0.12s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; border-radius: 8px;
+      font-size: 14px; font-weight: 550; cursor: pointer;
+      border: 1px solid var(--line-strong);
+      background: var(--paper); color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .btn:hover { background: var(--subtle); border-color: var(--ink-3); }
+    .btn.primary {
+      background: var(--ink); color: var(--bg); border-color: var(--ink);
+    }
+    .btn.primary:hover { opacity: 0.88; }
+    .sub-links {
+      font-size: 13px; color: var(--ink-3);
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .sub-links a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+    .sub-links a:hover { color: var(--ink); text-decoration-color: var(--ink); }
+
+    /* Interactive Demo Window */
+    .demo-wrap { padding: 8px 0 64px; }
+    .window {
+      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      background: var(--paper);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .win-chrome {
+      height: 38px; padding: 0 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--subtle);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 12px; color: var(--ink-3);
+    }
+    .traffic { display: flex; gap: 7px; }
+    .traffic i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); display: block; }
+    .demo-controls { display: flex; align-items: center; gap: 10px; }
+    .demo-hint { font-size: 12px; color: var(--ink-2); }
+    .demo-stage {
+      position: relative;
+      height: 400px;
+      overflow: hidden;
+      cursor: crosshair;
+      user-select: none;
+      touch-action: none;
+      background: #f4f3ef;
+    }
+    #scene { display: block; width: 100%; height: 100%; }
+
+    /* Live magnifier inside demo */
+    #demoMag {
+      position: absolute; display: none; pointer-events: none; z-index: 6;
+      width: 126px; border-radius: 8px; overflow: hidden;
+      background: #171716; color: #f5f5f3;
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 8px 22px rgba(0,0,0,0.28);
+    }
+    #demoMagC { display: block; width: 126px; height: 84px; image-rendering: pixelated; }
+    #demoMagInfo {
+      padding: 5px 8px; font: 11px var(--mono); display: flex; align-items: center; gap: 6px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    #demoMagDot { width: 9px; height: 9px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.4); flex-shrink: 0; }
+
+    /* Mini selection toolbar inside demo */
+    #demoBar {
+      position: absolute; display: none; z-index: 8;
+      background: #171716; color: #f5f5f3;
+      border-radius: 8px; padding: 4px 5px;
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      gap: 4px; align-items: center; font-size: 12px;
+    }
+    #demoBar button {
+      border: none; border-radius: 5px; padding: 4px 9px;
+      background: transparent; color: #e5e5e2; cursor: pointer; font-size: 12px; font-weight: 500;
+    }
+    #demoBar button:hover { background: rgba(255,255,255,0.12); }
+    #demoBar button.pin-go { background: #2563eb; color: #fff; }
+    #demoBar button.pin-go:hover { background: #3b82f6; }
+
+    /* Draggable floating pin inside demo */
+    .demo-pin {
+      position: absolute; z-index: 10;
+      border: 1.5px solid #2563eb;
+      box-shadow: var(--shadow-pin);
+      cursor: grab;
+      background: #fff;
+      transform-origin: center center;
+    }
+    .demo-pin:active { cursor: grabbing; }
+    .demo-pin img { display: block; width: 100%; height: 100%; pointer-events: none; }
+    .demo-pin-tag {
+      position: absolute; left: 6px; top: 6px;
+      background: rgba(22, 22, 21, 0.8); color: #fff;
+      font: 10.5px var(--mono); padding: 2px 6px; border-radius: 4px;
+      pointer-events: none; white-space: nowrap;
+    }
+    .demo-pin-close {
+      position: absolute; right: 5px; top: 5px;
+      width: 18px; height: 18px; border-radius: 4px; border: none;
+      background: rgba(22, 22, 21, 0.72); color: #fff;
+      font-size: 12px; line-height: 1; cursor: pointer;
+      opacity: 0; transition: opacity 0.14s;
+    }
+    .demo-pin:hover .demo-pin-close { opacity: 1; }
+
+    .win-foot {
+      padding: 8px 14px; border-top: 1px solid var(--line);
+      background: var(--paper);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      font-size: 12px; color: var(--ink-3);
+    }
+    .win-foot label { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-2); }
+    .win-foot input[type="range"] { width: 92px; accent-color: var(--accent); }
+    .mini-link {
+      border: none; background: transparent; color: var(--accent);
+      cursor: pointer; font-size: 12px; font-weight: 500; padding: 0;
+    }
+    .mini-link:hover { text-decoration: underline; }
+
+    /* Editorial Feature Chapters */
+    .chapters { border-top: 1px solid var(--line); }
+    .chapter {
+      padding: 36px 0;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 36px;
+      align-items: start;
+    }
+    .chapter-num {
+      font-family: var(--mono); font-size: 12px; color: var(--ink-3);
+      margin-bottom: 6px;
+    }
+    .chapter h2 {
+      margin: 0; font-size: 19px; font-weight: 650; letter-spacing: -0.3px; line-height: 1.3;
+    }
+    .chapter-body p {
+      margin: 0 0 14px; color: var(--ink-2); font-size: 15px;
+    }
+    .spec-list {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      list-style: none; margin: 0; padding: 0;
+    }
+    .spec-list li {
+      font-size: 12.5px; color: var(--ink-2);
+      background: var(--subtle);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 3px 9px;
+    }
+
+    /* Lower two-column: Install + Shortcuts */
+    .lower {
+      padding: 52px 0 64px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 44px;
+      align-items: start;
+    }
+    .lower h2 {
+      margin: 0 0 6px; font-size: 19px; font-weight: 650; letter-spacing: -0.3px;
+    }
+    .lower .sub {
+      margin: 0 0 18px; font-size: 13.5px; color: var(--ink-3);
+    }
+
+    .seg {
+      display: inline-flex; padding: 3px; border-radius: 8px;
+      background: var(--subtle); border: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+    .seg button {
+      border: none; background: transparent; color: var(--ink-2);
+      padding: 5px 12px; border-radius: 6px; font-size: 13px; font-weight: 500;
       cursor: pointer;
     }
-    .btn:hover { transform: translateY(-1px); background: rgba(255,255,255,0.09); border-color: var(--border-hi); }
-    .btn.primary {
-      background: linear-gradient(135deg, #5570ff, #2799ff);
-      border-color: transparent; color: #fff;
-      box-shadow: 0 10px 28px rgba(62, 139, 255, 0.34);
+    .seg button.active {
+      background: var(--paper); color: var(--ink);
+      box-shadow: var(--shadow-sm);
     }
-    .btn.primary:hover { box-shadow: 0 14px 34px rgba(62, 139, 255, 0.45); }
-    .os-strip { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); }
-    .os-strip span { display: inline-flex; align-items: center; gap: 6px; }
-
-    /* Interactive Demo Card */
-    .stage {
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .panel p { margin: 0 0 10px; font-size: 13.5px; color: var(--ink-2); }
+    .codebox {
       position: relative;
-      border-radius: 18px;
-      background: linear-gradient(160deg, #161d2f, #0f1422);
-      border: 1px solid var(--border);
-      padding: 20px;
-      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.55);
-      overflow: hidden;
+      background: var(--paper); border: 1px solid var(--line-strong);
+      border-radius: 8px; padding: 12px 14px;
+      font-family: var(--mono); font-size: 12.5px; line-height: 1.65;
+      color: var(--ink); overflow-x: auto; white-space: pre;
     }
-    .stage-win {
-      border-radius: 12px;
-      background: #0d121d;
-      border: 1px solid rgba(255,255,255,0.08);
-      overflow: hidden;
+    .copy-btn {
+      position: absolute; right: 8px; top: 8px;
+      border: 1px solid var(--line-strong); background: var(--subtle);
+      color: var(--ink-2); border-radius: 5px; padding: 2px 8px;
+      font-family: var(--sans); font-size: 11.5px; cursor: pointer;
     }
-    .win-bar {
-      display: flex; align-items: center; gap: 6px; padding: 9px 12px;
-      background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.06);
-      font-size: 11.5px; color: var(--muted); font-family: var(--mono);
-    }
-    .win-bar i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-    .code-body {
-      padding: 16px 18px 24px;
-      font-family: var(--mono); font-size: 12.5px; line-height: 1.75; color: #b7c6e0;
-      position: relative;
-    }
-    .code-body .k { color: #7aa2ff; }
-    .code-body .s { color: #5ce1e6; }
-    .code-body .c { color: #5b6987; }
-    .mock-sel {
-      position: absolute; left: 14px; top: 44px; right: 24px; height: 74px;
-      border: 1.5px solid #4c8dff; background: rgba(76, 141, 255, 0.08);
-      border-radius: 4px;
-    }
-    .mock-dim {
-      position: absolute; top: -22px; left: 0;
-      font-size: 10.5px; padding: 1px 6px; border-radius: 4px;
-      background: rgba(16, 19, 26, 0.92); color: #fff;
-    }
-    .mock-step {
-      position: absolute; width: 22px; height: 22px; border-radius: 50%;
-      background: #ff5a5f; color: #fff; font-size: 12px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center;
-      border: 2px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,0.4);
-    }
-    .mock-pin {
-      position: relative;
-      margin-top: -18px;
-      margin-left: auto;
-      width: 245px;
-      border-radius: 12px;
-      background: rgba(20, 26, 40, 0.94);
-      border: 1.5px solid #4c8dff;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
-      padding: 12px 14px;
-      transform: rotate(1.5deg);
-    }
-    .mock-pin-head {
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 11px; color: #8ab8ff; margin-bottom: 6px; font-weight: 600;
-    }
-    .mock-pin-chip {
-      display: inline-flex; align-items: center; gap: 5px;
-      font-family: var(--mono); font-size: 11px; color: var(--text);
-      background: rgba(255,255,255,0.06); padding: 3px 7px; border-radius: 6px;
-    }
-    .mock-pin-chip i { width: 9px; height: 9px; border-radius: 2px; background: #19c3e6; display: inline-block; }
+    .copy-btn:hover { color: var(--ink); }
 
-    /* Stats */
-    .stats {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
-      margin: 12px 0 64px;
+    /* Keymap */
+    .keymap {
+      border-top: 1px solid var(--line);
+      font-size: 13.5px;
     }
-    .stat {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 18px 20px; text-align: center;
+    .keyrow {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 9px 0; border-bottom: 1px solid var(--line);
     }
-    .stat b { display: block; font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 2px; }
-    .stat span { font-size: 13px; color: var(--muted); }
-
-    /* Sections */
-    section { padding: 48px 0; }
-    .sec-head { text-align: center; max-width: 620px; margin: 0 auto 36px; }
-    .sec-head h2 { margin: 0 0 10px; font-size: 28px; font-weight: 750; letter-spacing: -0.4px; }
-    .sec-head p { margin: 0; color: var(--muted); font-size: 15px; }
-
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .feat {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 22px; transition: border-color 0.16s, transform 0.14s;
-    }
-    .feat:hover { border-color: var(--border-hi); transform: translateY(-2px); }
-    .feat-icon {
-      width: 40px; height: 40px; border-radius: 10px;
-      background: linear-gradient(135deg, rgba(91,108,255,0.22), rgba(25,195,230,0.18));
-      border: 1px solid rgba(114,165,255,0.25);
-      display: flex; align-items: center; justify-content: center;
-      margin-bottom: 14px; color: #85b8ff;
-    }
-    .feat-icon svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-    .feat h3 { margin: 0 0 6px; font-size: 16px; font-weight: 650; }
-    .feat p { margin: 0; font-size: 13.5px; color: var(--muted); }
-
-    /* Install tabs */
-    .install-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      overflow: hidden; max-width: 780px; margin: 0 auto;
-    }
-    .tabs { display: flex; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02); }
-    .tab {
-      flex: 1; padding: 13px 16px; border: none; background: transparent;
-      color: var(--muted); font-weight: 600; font-size: 14px; cursor: pointer;
-      border-bottom: 2px solid transparent; transition: color 0.15s, border-color 0.15s;
-    }
-    .tab.active { color: #fff; border-bottom-color: var(--accent); background: rgba(76,141,255,0.08); }
-    .tab-panel { display: none; padding: 22px 24px; }
-    .tab-panel.active { display: block; }
-    .tab-panel p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
-    pre {
-      margin: 0 0 14px; padding: 12px 15px; border-radius: 10px;
-      background: #0b0f19; border: 1px solid var(--border);
-      font-family: var(--mono); font-size: 13px; overflow-x: auto; color: #cfe0ff;
-    }
-
-    /* Shortcuts table */
-    .table-wrap {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      overflow: hidden; max-width: 780px; margin: 0 auto;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { padding: 12px 18px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); background: rgba(255,255,255,0.02); }
-    tr:last-child td { border-bottom: none; }
+    .keyrow span:first-child { color: var(--ink-2); }
+    .keys { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
     kbd {
-      display: inline-block; padding: 2px 7px; border-radius: 6px;
-      font-family: var(--mono); font-size: 12px;
-      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
-      color: #eef3fb;
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 22px; height: 22px; padding: 0 6px;
+      border-radius: 5px;
+      font-family: var(--mono); font-size: 11.5px; font-weight: 500;
+      background: var(--paper); color: var(--ink);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 1px 0 var(--line-strong);
     }
 
     footer {
-      margin-top: 48px; padding: 28px 0 40px;
-      border-top: 1px solid var(--border);
-      text-align: center; font-size: 13.5px; color: var(--muted);
+      border-top: 1px solid var(--line);
+      padding: 26px 0 38px;
+      font-size: 13px; color: var(--ink-3);
     }
-    footer a { color: #8ab8ff; }
-    footer a:hover { text-decoration: underline; }
+    .foot-inner {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    footer a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
-    @media (max-width: 860px) {
-      .hero { grid-template-columns: 1fr; padding-top: 42px; }
-      .stats { grid-template-columns: repeat(2, 1fr); }
-      .grid-3 { grid-template-columns: 1fr; }
-      .nav-links a { display: none; }
+    @media (max-width: 780px) {
+      .chapter { grid-template-columns: 1fr; gap: 12px; }
+      .lower { grid-template-columns: 1fr; gap: 36px; }
+      .demo-stage { height: 320px; }
+      .nav-r a:not(.keep) { display: none; }
     }
   </style>
 </head>
 <body>
-  <nav>
-    <div class="container nav-inner">
+  <header>
+    <div class="wrap nav">
       <a class="brand" href="#">
         <img src="icon.svg" alt="SnapPin" />
         <span>SnapPin</span>
       </a>
-      <div class="nav-links">
-        <a href="#features" data-i18n="navFeatures">功能特性</a>
-        <a href="#install" data-i18n="navInstall">安装卸载</a>
-        <a href="#shortcuts" data-i18n="navShortcuts">快捷键</a>
-        <a href="https://github.com/muq0r3/SnapPin" target="_blank" rel="noopener">GitHub</a>
-        <button class="lang-btn" id="langBtn">EN</button>
+      <div class="nav-r">
+        <a href="#features" data-i18n="navFeatures">特性</a>
+        <a href="#install" data-i18n="navInstall">安装</a>
+        <a class="keep" href="https://github.com/muq0r3/SnapPin/releases" target="_blank" rel="noopener">Releases</a>
+        <a class="keep" href="https://github.com/muq0r3/SnapPin" target="_blank" rel="noopener">GitHub</a>
+        <button class="lang-switch" id="langBtn">EN</button>
       </div>
     </div>
-  </nav>
+  </header>
 
-  <main class="container">
-    <div class="hero">
-      <div>
-        <div class="pill"><span class="dot"></span><span data-i18n="badge">v1.0 · Windows / macOS / Linux 原生安装包</span></div>
-        <h1>
-          <span data-i18n="heroTitle1">截图、标注、贴在最前，</span><br />
-          <span class="grad" data-i18n="heroTitle2">轻到几乎感觉不到。</span>
-        </h1>
-        <p class="lead" data-i18n="heroLead">
-          SnapPin 是一款极简轻量的跨平台桌面截图与贴图工具。框选屏幕区域或自动吸附窗口，随手标注，一键将参考图置顶悬浮在所有窗口之上。
-        </p>
-        <div class="cta-row">
-          <a class="btn primary" id="dlBtn" href="https://github.com/muq0r3/SnapPin/releases/latest" target="_blank" rel="noopener" data-i18n="ctaDownload">下载最新版</a>
-          <a class="btn" href="https://github.com/muq0r3/SnapPin" target="_blank" rel="noopener" data-i18n="ctaSource">查看源码</a>
-        </div>
-        <div class="os-strip">
-          <span>Windows (.exe / .msi)</span>
-          <span>·</span>
-          <span>macOS (Universal .dmg)</span>
-          <span>·</span>
-          <span>Linux (.deb / .rpm / .AppImage)</span>
-        </div>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-head">
+        <img class="hero-icon" src="icon.svg" alt="SnapPin icon" />
+        <div class="hero-meta">v1.0.0 · Rust / Tauri 2 · MIT</div>
       </div>
+      <h1 data-i18n="h1">把截图贴在手边，干完活随手关掉。</h1>
+      <p data-i18n="lead">
+        SnapPin 是一个安静、克制的跨平台截图与贴图工具。框选屏幕、随手标两笔、置顶悬浮在所有窗口之上。原生安装包约 3–5 MB，支持 Windows、macOS 与 Linux，标准安装与卸载。
+      </p>
+      <div class="actions">
+        <a class="btn primary" id="primaryDl" href="https://github.com/muq0r3/SnapPin/releases/latest" target="_blank" rel="noopener">
+          <span id="primaryDlText" data-i18n="dlGeneric">下载 SnapPin</span>
+        </a>
+        <a class="btn" href="https://github.com/muq0r3/SnapPin" target="_blank" rel="noopener" data-i18n="viewSource">GitHub 仓库</a>
+      </div>
+      <div class="sub-links">
+        <span data-i18n="alsoFor">其他平台：</span>
+        <a href="https://github.com/muq0r3/SnapPin/releases/latest" target="_blank" rel="noopener">Windows (.exe / .msi)</a>
+        <span>·</span>
+        <a href="https://github.com/muq0r3/SnapPin/releases/latest" target="_blank" rel="noopener">macOS (Universal .dmg)</a>
+        <span>·</span>
+        <a href="https://github.com/muq0r3/SnapPin/releases/latest" target="_blank" rel="noopener">Linux (.deb / .rpm / .AppImage)</a>
+      </div>
+    </section>
 
-      <div class="stage" aria-hidden="true">
-        <div class="stage-win">
-          <div class="win-bar">
-            <i style="background:#ff5f56"></i><i style="background:#ffbd2e"></i><i style="background:#27c93f"></i>
-            <span style="margin-left:8px">snappin-demo.rs</span>
+    <!-- Live Interactive Playground -->
+    <section class="demo-wrap">
+      <div class="window">
+        <div class="win-chrome">
+          <div class="traffic"><i></i><i></i><i></i></div>
+          <span class="demo-hint" data-i18n="demoHint">在下方画布上直接拖拽框选试试，或拖动右侧贴图 / 滚轮缩放</span>
+          <div class="demo-controls">
+            <button class="mini-link" id="resetDemo" data-i18n="demoReset">重置演示</button>
           </div>
-          <div class="code-body">
-            <div><span class="c">// Capture · Annotate · Pin on top</span></div>
-            <div><span class="k">fn</span> capture_and_pin() {</div>
-            <div>&nbsp;&nbsp;<span class="k">let</span> region = select_window_or_area();</div>
-            <div>&nbsp;&nbsp;annotate(&amp;region, [Arrow, Step(<span class="s">1</span>), Mosaic]);</div>
-            <div>&nbsp;&nbsp;pin_always_on_top(region, opacity: <span class="s">0.9</span>);</div>
-            <div>}</div>
-            <div class="mock-sel">
-              <div class="mock-dim">428 × 148 px</div>
-              <div class="mock-step" style="right:14px;top:10px">1</div>
-              <div class="mock-step" style="left:162px;bottom:-10px;background:#4c8dff">2</div>
+        </div>
+
+        <div class="demo-stage" id="stage">
+          <canvas id="scene"></canvas>
+          <div id="demoMag">
+            <canvas id="demoMagC" width="126" height="84"></canvas>
+            <div id="demoMagInfo">
+              <span id="demoMagDot"></span>
+              <span id="demoMagHex">#2563EB</span>
             </div>
           </div>
-        </div>
-        <div class="mock-pin">
-          <div class="mock-pin-head">
-            <span data-i18n="mockPinTitle">置顶贴图 · 90% 不透明度</span>
-            <span>ESC</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-            <span class="mock-pin-chip"><i></i>#19C3E6</span>
-            <span style="font-size:11.5px;color:#96a4be" data-i18n="mockPinHint">滚轮缩放 · Ctrl+滚轮透明</span>
+          <div id="demoBar">
+            <button class="pin-go" id="demoPinBtn" data-i18n="demoPin">贴图置顶</button>
+            <button id="demoCancelBtn" data-i18n="demoCancel">取消</button>
           </div>
         </div>
-      </div>
-    </div>
 
-    <div class="stats">
-      <div class="stat"><b>~5 MB</b><span data-i18n="statSize">超小安装包体积</span></div>
-      <div class="stat"><b>3 OS</b><span data-i18n="statOs">Win · macOS · Linux</span></div>
-      <div class="stat"><b>10</b><span data-i18n="statTools">内置轻量标注工具</span></div>
-      <div class="stat"><b>0</b><span data-i18n="statAccount">账号 / 云端 / 遥测</span></div>
-    </div>
-
-    <section id="features">
-      <div class="sec-head">
-        <h2 data-i18n="featTitle">实用功能，零臃肿</h2>
-        <p data-i18n="featSub">基于 Rust + Tauri 2 构建，使用系统原生 WebView，保留核心工作流的极致轻快体验。</p>
-      </div>
-      <div class="grid-3">
-        <div class="feat">
-          <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4"/><path d="M15 4h4a1 1 0 0 1 1 1v4"/><path d="M20 15v4a1 1 0 0 1-1 1h-4"/><path d="M9 20H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="3"/></svg></div>
-          <h3 data-i18n="f1t">智能选区与放大镜取色</h3>
-          <p data-i18n="f1d">自动识别窗口边界，支持物理像素精准截取。内置像素级放大镜与取色器，按 C 一键复制 HEX，Shift+C 复制 RGB。</p>
-        </div>
-        <div class="feat">
-          <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M4 20l4.5-1 11-11-3.5-3.5-11 11z"/><path d="M13.5 6.5l3.5 3.5"/></svg></div>
-          <h3 data-i18n="f2t">10 种高实用标注工具</h3>
-          <p data-i18n="f2d">矩形、椭圆、直线、箭头、画笔、荧光笔、可撤销马赛克、自动递增序号圆标、行内文字，支持选中移动与撤销/重做。</p>
-        </div>
-        <div class="feat">
-          <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg></div>
-          <h3 data-i18n="f3t">全能置顶贴图</h3>
-          <p data-i18n="f3d">拖动、滚轮缩放、Ctrl+滚轮调不透明度、90° 旋转与水平/垂直翻转、锁定位置、鼠标穿透、一键隐藏或显示全部贴图。</p>
-        </div>
-        <div class="feat">
-          <div class="feat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 15l-5-5L5 20"/></svg></div>
-          <h3 data-i18n="f4t">缩略图历史管理</h3>
-          <p data-i18n="f4d">独立的缩略图历史窗口，按日期筛选、大图预览，随时重新贴图、复制或另存；也支持直接打开本地图片文件贴图。</p>
-        </div>
-        <div class="feat">
-          <div class="feat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-          <h3 data-i18n="f5t">延时截图与自动保存</h3>
-          <p data-i18n="f5d">支持 3 秒延时截图（轻松截取下拉菜单与悬停提示），可选配自动保存目录与 strftime 文件名模板。</p>
-        </div>
-        <div class="feat">
-          <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
-          <h3 data-i18n="f6t">标准安装与干净卸载</h3>
-          <p data-i18n="f6d">三大平台均提供原生安装包，集成系统托盘、全局快捷键、开机自启与中英双语界面，可随时标准卸载。</p>
+        <div class="win-foot">
+          <span id="demoStatus" data-i18n="demoFoot">提示：拖选任意区域后点击「贴图置顶」，在贴图上滚动滚轮可缩放，双击关闭。</span>
+          <label>
+            <span data-i18n="demoOpacity">贴图不透明度</span>
+            <input type="range" id="opSlider" min="20" max="100" value="95" />
+            <span id="opVal" style="font-family:var(--mono);min-width:34px">95%</span>
+          </label>
         </div>
       </div>
     </section>
 
-    <section id="install">
-      <div class="sec-head">
-        <h2 data-i18n="instTitle">安装与卸载</h2>
-        <p data-i18n="instSub">前往 GitHub Releases 下载对应平台的安装包，像普通应用一样安装或卸载。</p>
+    <!-- Editorial Chapters -->
+    <section class="chapters" id="features">
+      <div class="chapter">
+        <div>
+          <div class="chapter-num">01</div>
+          <h2 data-i18n="c1t">选区与取色，一步到位</h2>
+        </div>
+        <div class="chapter-body">
+          <p data-i18n="c1d">
+            呼出截图后，鼠标悬停自动吸附窗口边界（按住 Alt 临时忽略），按显示器物理像素精准截取。内置 15×11 像素放大镜与实时取色器，不用另开取色软件，按 C 即可复制 HEX，Shift+C 复制 RGB；菜单栏还提供 3 秒延时截图，方便截取下拉菜单与悬停提示。
+          </p>
+          <ul class="spec-list">
+            <li data-i18n="c1s1">窗口边界自动识别</li>
+            <li data-i18n="c1s2">多屏物理像素截取</li>
+            <li data-i18n="c1s3">实时像素放大镜</li>
+            <li data-i18n="c1s4">HEX / RGB 一键取色</li>
+            <li data-i18n="c1s5">3 秒延时截图</li>
+          </ul>
+        </div>
       </div>
-      <div class="install-box">
-        <div class="tabs">
-          <button class="tab active" data-tab="win">Windows</button>
-          <button class="tab" data-tab="mac">macOS</button>
-          <button class="tab" data-tab="linux">Linux</button>
+
+      <div class="chapter">
+        <div>
+          <div class="chapter-num">02</div>
+          <h2 data-i18n="c2t">刚好够用的 10 种标注</h2>
         </div>
-        <div class="tab-panel active" id="tab-win">
-          <p data-i18n="instWinDesc">下载 <code>SnapPin_*_x64-setup.exe</code> 或 <code>.msi</code>，双击即可安装。卸载只需在「设置 → 应用」或控制面板中卸载 SnapPin。</p>
-          <pre># Install: run SnapPin_1.0.0_x64-setup.exe (or .msi)
-# Uninstall: Settings → Apps → Installed apps → SnapPin → Uninstall</pre>
+        <div class="chapter-body">
+          <p data-i18n="c2d">
+            不做臃肿的图片编辑器，只保留沟通和记录最常用的工具。标注完毕直接按 Enter 贴图、Ctrl+C 复制或 Ctrl+S 保存，全程键盘就能完成；所有标注（包括马赛克）均可随时选中移动或撤销重做。
+          </p>
+          <ul class="spec-list">
+            <li data-i18n="c2s1">矩形 / 椭圆</li>
+            <li data-i18n="c2s2">直线 / 箭头</li>
+            <li data-i18n="c2s3">画笔 / 荧光笔</li>
+            <li data-i18n="c2s4">可撤销马赛克</li>
+            <li data-i18n="c2s5">自动递增序号圆标</li>
+            <li data-i18n="c2s6">行内文字</li>
+          </ul>
         </div>
-        <div class="tab-panel" id="tab-mac">
-          <p data-i18n="instMacDesc">下载 Universal <code>SnapPin_*_universal.dmg</code>（同时支持 Apple Silicon 与 Intel），将 SnapPin 拖入 Applications。首次截图时请在「系统设置 → 隐私与安全性 → 录屏」中授予权限。</p>
-          <pre># Install: open SnapPin_1.0.0_universal.dmg and drag to /Applications
-# Uninstall: move /Applications/SnapPin.app to Trash</pre>
+      </div>
+
+      <div class="chapter">
+        <div>
+          <div class="chapter-num">03</div>
+          <h2 data-i18n="c3t">悬浮贴图，对照写代码与设计</h2>
         </div>
-        <div class="tab-panel" id="tab-linux">
-          <p data-i18n="instLinuxDesc">提供 <code>.deb</code>（Ubuntu / Debian）、<code>.rpm</code>（Fedora / RHEL）和免安装的 <code>.AppImage</code>：</p>
-          <pre># Ubuntu / Debian
-sudo apt install ./SnapPin_1.0.0_amd64.deb
+        <div class="chapter-body">
+          <p data-i18n="c3d">
+            把接口文档、设计稿、终端报错或本地图片直接钉在最前。滚轮平滑缩放，Ctrl+滚轮调节不透明度以便半透明叠图比对；支持 90° 旋转、水平/垂直翻转、锁定位置防误触、鼠标穿透，以及用全局快捷键一键藏起或恢复所有贴图。
+          </p>
+          <ul class="spec-list">
+            <li data-i18n="c3s1">滚轮缩放 / Ctrl+滚轮透明</li>
+            <li data-i18n="c3s2">旋转与水平/垂直翻转</li>
+            <li data-i18n="c3s3">位置锁定 / 鼠标穿透</li>
+            <li data-i18n="c3s4">一键隐藏或显示全部</li>
+            <li data-i18n="c3s5">支持本地图片与剪贴板贴图</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="chapter">
+        <div>
+          <div class="chapter-num">04</div>
+          <h2 data-i18n="c4t">天生轻巧，装卸干净</h2>
+        </div>
+        <div class="chapter-body">
+          <p data-i18n="c4d">
+            核心用 Rust 编写，界面依托各系统自带 WebView（Tauri 2），不捆绑浏览器内核。包含缩略图历史窗口、可选自动保存目录与 strftime 文件名模板、一键快捷键方案切换和中英双语界面。无账号、无后台云服务、无遥测。
+          </p>
+          <ul class="spec-list">
+            <li data-i18n="c4s1">安装包 ~3–5 MB</li>
+            <li data-i18n="c4s2">缩略图历史画廊</li>
+            <li data-i18n="c4s3">可选自动保存模板</li>
+            <li data-i18n="c4s4">中英双语跟随系统</li>
+            <li data-i18n="c4s5">MIT 开源</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install & Keymap -->
+    <section class="lower" id="install">
+      <div>
+        <h2 data-i18n="instTitle">安装与卸载</h2>
+        <p class="sub" data-i18n="instSub">所有安装包均由 GitHub Actions 自动构建发布。</p>
+
+        <div class="seg" role="tablist">
+          <button class="active" data-os="win">Windows</button>
+          <button data-os="mac">macOS</button>
+          <button data-os="linux">Linux</button>
+        </div>
+
+        <div class="panel active" id="os-win">
+          <p data-i18n="instWin">运行 <code>SnapPin_*_x64-setup.exe</code> 或 <code>.msi</code> 完成安装；需要卸载时直接在「设置 → 应用」中卸载 SnapPin 即可。</p>
+          <div class="codebox" data-copy="winget / installer"># 安装：双击 SnapPin_1.0.0_x64-setup.exe（或 .msi）
+# 卸载：Windows 设置 → 应用 → SnapPin → 卸载</div>
+        </div>
+
+        <div class="panel" id="os-mac">
+          <p data-i18n="instMac">打开 Universal <code>.dmg</code>（原生支持 Apple Silicon 与 Intel），将 SnapPin 拖入 Applications；首次截图需在「系统设置 → 隐私与安全性 → 录屏」勾选授权。</p>
+          <div class="codebox"># 安装：打开 SnapPin_1.0.0_universal.dmg 拖入 /Applications
+# 卸载：将 /Applications/SnapPin.app 移入废纸篓</div>
+        </div>
+
+        <div class="panel" id="os-linux">
+          <p data-i18n="instLinux">提供 <code>.deb</code>、<code>.rpm</code> 原生系统包与便携 <code>.AppImage</code>：</p>
+          <div class="codebox"><button class="copy-btn" id="copyLinux" data-i18n="copy">复制</button>sudo apt install ./SnapPin_1.0.0_amd64.deb
 sudo apt remove snap-pin
 
-# Fedora / openSUSE
+# Fedora / RHEL
 sudo dnf install ./SnapPin-1.0.0-1.x86_64.rpm
-sudo dnf remove snap-pin</pre>
+sudo dnf remove snap-pin</div>
         </div>
       </div>
-    </section>
 
-    <section id="shortcuts">
-      <div class="sec-head">
-        <h2 data-i18n="scTitle">常用快捷键</h2>
-        <p data-i18n="scSub">所有全局快捷键均可在「设置」中自由录制修改。</p>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th data-i18n="scColKey">操作 / 快捷键</th>
-              <th data-i18n="scColDesc">效果</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>A</kbd> <span style="color:var(--muted)">(macOS: <kbd>Ctrl</kbd>+<kbd>Cmd</kbd>+<kbd>A</kbd>)</span></td><td data-i18n="sc1">区域截图（自动识别窗口 + 放大镜取色）</td></tr>
-            <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>P</kbd> <span style="color:var(--muted)">(macOS: <kbd>Ctrl</kbd>+<kbd>Cmd</kbd>+<kbd>P</kbd>)</span></td><td data-i18n="sc2">将剪贴板中的图片贴到屏幕最前</td></tr>
-            <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>H</kbd> <span style="color:var(--muted)">(macOS: <kbd>Ctrl</kbd>+<kbd>Cmd</kbd>+<kbd>H</kbd>)</span></td><td data-i18n="sc3">一键隐藏 / 显示全部贴图</td></tr>
-            <tr><td><kbd>C</kbd> / <kbd>Shift</kbd> + <kbd>C</kbd></td><td data-i18n="sc4">选区时复制当前像素 HEX / RGB 色值</td></tr>
-            <tr><td><kbd>Wheel</kbd> / <kbd>Ctrl</kbd> + <kbd>Wheel</kbd></td><td data-i18n="sc5">缩放贴图 / 调节贴图不透明度</td></tr>
-            <tr><td><kbd>R</kbd> · <kbd>H</kbd> · <kbd>V</kbd> · <kbd>L</kbd> · <kbd>X</kbd> · <kbd>0</kbd></td><td data-i18n="sc6">贴图旋转、水平/垂直翻转、锁定位置、鼠标穿透、重置</td></tr>
-            <tr><td><kbd>Double-click</kbd> / <kbd>Esc</kbd></td><td data-i18n="sc7">快速关闭贴图或取消截图</td></tr>
-          </tbody>
-        </table>
+      <div>
+        <h2 data-i18n="kmTitle">常用快捷键</h2>
+        <p class="sub" data-i18n="kmSub">设置里内置「Snipaste 习惯 (F1/F3)」「默认」「Alt」等一键方案，也可直接按键录制。</p>
+
+        <div class="keymap">
+          <div class="keyrow">
+            <span data-i18n="k1">区域截图 / 窗口捕捉</span>
+            <span class="keys" id="kCapture"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>A</kbd></span>
+          </div>
+          <div class="keyrow">
+            <span data-i18n="k2">剪贴板图片贴图</span>
+            <span class="keys" id="kPin"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>P</kbd></span>
+          </div>
+          <div class="keyrow">
+            <span data-i18n="k3">隐藏 / 显示全部贴图</span>
+            <span class="keys" id="kToggle"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>H</kbd></span>
+          </div>
+          <div class="keyrow">
+            <span data-i18n="k4">选区时复制 HEX / RGB 色值</span>
+            <span class="keys"><kbd>C</kbd> / <kbd>Shift</kbd><kbd>C</kbd></span>
+          </div>
+          <div class="keyrow">
+            <span data-i18n="k5">缩放贴图 / 调节不透明度</span>
+            <span class="keys"><kbd>Wheel</kbd> / <kbd>Ctrl</kbd><kbd>Wheel</kbd></span>
+          </div>
+          <div class="keyrow">
+            <span data-i18n="k6">旋转 · 翻转 · 锁定 · 穿透 · 重置</span>
+            <span class="keys"><kbd>R</kbd><kbd>H</kbd><kbd>V</kbd><kbd>L</kbd><kbd>X</kbd><kbd>0</kbd></span>
+          </div>
+          <div class="keyrow">
+            <span data-i18n="k7">关闭贴图 / 取消截图</span>
+            <span class="keys"><kbd>Esc</kbd></span>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="container">
-      MIT License © 2026 <a href="https://github.com/muq0r3" target="_blank" rel="noopener">muq0r3</a> ·
-      <a href="https://github.com/muq0r3/SnapPin" target="_blank" rel="noopener">GitHub</a> ·
-      <a href="https://github.com/muq0r3/SnapPin/releases" target="_blank" rel="noopener">Releases</a>
+    <div class="wrap foot-inner">
+      <span>MIT License © 2026 <a href="https://github.com/muq0r3" target="_blank" rel="noopener">muq0r3</a></span>
+      <span>
+        <a href="https://github.com/muq0r3/SnapPin" target="_blank" rel="noopener">GitHub</a> ·
+        <a href="https://github.com/muq0r3/SnapPin/releases" target="_blank" rel="noopener">Releases</a> ·
+        <a href="https://github.com/muq0r3/SnapPin/issues" target="_blank" rel="noopener">Issues</a>
+      </span>
     </div>
   </footer>
 
   <script>
-    const DICT = {
+    // 1. i18n
+    const STR = {
       zh: {
-        navFeatures: "功能特性", navInstall: "安装卸载", navShortcuts: "快捷键",
-        badge: "v1.0 · Windows / macOS / Linux 原生安装包",
-        heroTitle1: "截图、标注、贴在最前，", heroTitle2: "轻到几乎感觉不到。",
-        heroLead: "SnapPin 是一款极简轻量的跨平台桌面截图与贴图工具。框选屏幕区域或自动吸附窗口，随手标注，一键将参考图置顶悬浮在所有窗口之上。",
-        ctaDownload: "下载最新版", ctaSource: "查看源码",
-        mockPinTitle: "置顶贴图 · 90% 不透明度", mockPinHint: "滚轮缩放 · Ctrl+滚轮透明",
-        statSize: "超小安装包体积", statOs: "Win · macOS · Linux", statTools: "内置轻量标注工具", statAccount: "账号 / 云端 / 遥测",
-        featTitle: "实用功能，零臃肿", featSub: "基于 Rust + Tauri 2 构建，使用系统原生 WebView，保留核心工作流的极致轻快体验。",
-        f1t: "智能选区与放大镜取色", f1d: "自动识别窗口边界，支持物理像素精准截取。内置像素级放大镜与取色器，按 C 一键复制 HEX，Shift+C 复制 RGB。",
-        f2t: "10 种高实用标注工具", f2d: "矩形、椭圆、直线、箭头、画笔、荧光笔、可撤销马赛克、自动递增序号圆标、行内文字，支持选中移动与撤销/重做。",
-        f3t: "全能置顶贴图", f3d: "拖动、滚轮缩放、Ctrl+滚轮调不透明度、90° 旋转与水平/垂直翻转、锁定位置、鼠标穿透、一键隐藏或显示全部贴图。",
-        f4t: "缩略图历史管理", f4d: "独立的缩略图历史窗口，按日期筛选、大图预览，随时重新贴图、复制或另存；也支持直接打开本地图片文件贴图。",
-        f5t: "延时截图与自动保存", f5d: "支持 3 秒延时截图（轻松截取下拉菜单与悬停提示），可选配自动保存目录与 strftime 文件名模板。",
-        f6t: "标准安装与干净卸载", f6d: "三大平台均提供原生安装包，集成系统托盘、全局快捷键、开机自启与中英双语界面，可随时标准卸载。",
-        instTitle: "安装与卸载", instSub: "前往 GitHub Releases 下载对应平台的安装包，像普通应用一样安装或卸载。",
-        instWinDesc: "下载 SnapPin_*_x64-setup.exe 或 .msi，双击即可安装。卸载只需在「设置 → 应用」或控制面板中卸载 SnapPin。",
-        instMacDesc: "下载 Universal SnapPin_*_universal.dmg（同时支持 Apple Silicon 与 Intel），将 SnapPin 拖入 Applications。首次截图时请在「系统设置 → 隐私与安全性 → 录屏」中授予权限。",
-        instLinuxDesc: "提供 .deb（Ubuntu / Debian）、.rpm（Fedora / RHEL）和免安装的 .AppImage：",
-        scTitle: "常用快捷键", scSub: "所有全局快捷键均可在「设置」中自由录制修改。",
-        scColKey: "操作 / 快捷键", scColDesc: "效果",
-        sc1: "区域截图（自动识别窗口 + 放大镜取色）",
-        sc2: "将剪贴板中的图片贴到屏幕最前",
-        sc3: "一键隐藏 / 显示全部贴图",
-        sc4: "选区时复制当前像素 HEX / RGB 色值",
-        sc5: "缩放贴图 / 调节贴图不透明度",
-        sc6: "贴图旋转、水平/垂直翻转、锁定位置、鼠标穿透、重置",
-        sc7: "快速关闭贴图或取消截图",
+        navFeatures: "特性", navInstall: "安装",
+        h1: "把截图贴在手边，干完活随手关掉。",
+        lead: "SnapPin 是一个安静、克制的跨平台截图与贴图工具。框选屏幕、随手标两笔、置顶悬浮在所有窗口之上。原生安装包约 3–5 MB，支持 Windows、macOS 与 Linux，标准安装与卸载。",
+        dlWin: "下载 Windows 版", dlMac: "下载 macOS 版 (Universal)", dlLinux: "下载 Linux 版", dlGeneric: "下载最新版",
+        viewSource: "GitHub 仓库", alsoFor: "全部平台：",
+        demoHint: "在下方画布上直接拖拽框选试试，或拖动右侧贴图 / 滚轮缩放",
+        demoReset: "重置演示", demoPin: "贴图置顶", demoCancel: "取消",
+        demoFoot: "提示：拖选任意区域后点击「贴图置顶」，在贴图上滚动滚轮可缩放，双击关闭。",
+        demoOpacity: "贴图不透明度", demoPinned: "已生成悬浮贴图，可拖动、滚轮缩放或双击关闭。",
+        c1t: "选区与取色，一步到位",
+        c1d: "呼出截图后，鼠标悬停自动吸附窗口边界（按住 Alt 临时忽略），按显示器物理像素精准截取。内置 15×11 像素放大镜与实时取色器，不用另开取色软件，按 C 即可复制 HEX，Shift+C 复制 RGB；托盘还提供 3 秒延时截图，方便截取下拉菜单与悬停提示。",
+        c1s1: "窗口边界自动识别", c1s2: "多屏物理像素截取", c1s3: "实时像素放大镜", c1s4: "HEX / RGB 一键取色", c1s5: "3 秒延时截图",
+        c2t: "刚好够用的 10 种标注",
+        c2d: "不做臃肿的图片编辑器，只保留沟通和记录最常用的工具。标注完毕直接按 Enter 贴图、Ctrl+C 复制或 Ctrl+S 保存，全程键盘就能完成；所有标注（包括马赛克）均可随时选中移动或撤销重做。",
+        c2s1: "矩形 / 椭圆", c2s2: "直线 / 箭头", c2s3: "画笔 / 荧光笔", c2s4: "可撤销马赛克", c2s5: "自动递增序号圆标", c2s6: "行内文字",
+        c3t: "悬浮贴图，对照写代码与设计",
+        c3d: "把接口文档、设计稿、终端报错或本地图片直接钉在最前。滚轮平滑缩放，Ctrl+滚轮调节不透明度以便半透明叠图比对；支持 90° 旋转、水平/垂直翻转、锁定位置防误触、鼠标穿透，以及用全局快捷键一键藏起或恢复所有贴图。",
+        c3s1: "滚轮缩放 / Ctrl+滚轮透明", c3s2: "旋转与水平/垂直翻转", c3s3: "位置锁定 / 鼠标穿透", c3s4: "一键隐藏或显示全部", c3s5: "支持本地图片与剪贴板贴图",
+        c4t: "天生轻巧，装卸干净",
+        c4d: "核心用 Rust 编写，界面依托各系统自带 WebView（Tauri 2），不捆绑浏览器内核。包含缩略图历史窗口、可选自动保存目录与 strftime 文件名模板、一键快捷键方案切换和中英双语界面。无账号、无后台云服务、无遥测。",
+        c4s1: "安装包 ~3–5 MB", c4s2: "缩略图历史画廊", c4s3: "可选自动保存模板", c4s4: "中英双语跟随系统", c4s5: "MIT 开源",
+        instTitle: "安装与卸载", instSub: "所有安装包均由 GitHub Actions 自动构建发布。",
+        instWin: "运行 SnapPin_*_x64-setup.exe 或 .msi 完成安装；需要卸载时直接在「设置 → 应用」中卸载 SnapPin 即可。",
+        instMac: "打开 Universal .dmg（原生支持 Apple Silicon 与 Intel），将 SnapPin 拖入 Applications；首次截图需在「系统设置 → 隐私与安全性 → 录屏」勾选授权。",
+        instLinux: "提供 .deb、.rpm 原生系统包与便携 .AppImage：",
+        copy: "复制", copied: "已复制",
+        kmTitle: "常用快捷键", kmSub: "设置里内置「Snipaste 习惯 (F1/F3)」「默认」「Alt」等一键方案，也可直接按键录制。",
+        k1: "区域截图 / 窗口捕捉", k2: "剪贴板图片贴图", k3: "隐藏 / 显示全部贴图",
+        k4: "选区时复制 HEX / RGB 色值", k5: "缩放贴图 / 调节不透明度",
+        k6: "旋转 · 翻转 · 锁定 · 穿透 · 重置", k7: "关闭贴图 / 取消截图",
       },
       en: {
-        navFeatures: "Features", navInstall: "Install", navShortcuts: "Shortcuts",
-        badge: "v1.0 · Native installers for Windows, macOS & Linux",
-        heroTitle1: "Capture, annotate, pin on top —", heroTitle2: "impossibly light.",
-        heroLead: "SnapPin is a minimalist cross-platform desktop utility to capture any screen region or window, mark it up in seconds, and keep it floating above your work.",
-        ctaDownload: "Download Latest", ctaSource: "View on GitHub",
-        mockPinTitle: "Pinned · 90% opacity", mockPinHint: "Wheel zoom · Ctrl+wheel opacity",
-        statSize: "Tiny installer size", statOs: "Win · macOS · Linux", statTools: "Built-in markup tools", statAccount: "Accounts / cloud / telemetry",
-        featTitle: "Practical features, zero bloat", featSub: "Built with Rust and Tauri 2 using your OS WebView, keeping memory low and launches instant.",
-        f1t: "Smart Selection & Color Picker", f1d: "Auto-detects window bounds with physical-pixel accuracy. Includes a live pixel magnifier — press C to copy HEX or Shift+C for RGB.",
-        f2t: "10 Essential Annotation Tools", f2d: "Rectangle, ellipse, line, arrow, pen, highlighter, reversible mosaic, auto-incrementing step numbers, and inline text with undo/redo.",
-        f3t: "Flexible Floating Pins", f3d: "Drag, wheel zoom, Ctrl+wheel opacity, 90° rotate & flip H/V, lock position, click-through mode, and one-key hide/show all pins.",
-        f4t: "Thumbnail History Browser", f4d: "Filterable thumbnail gallery with lightbox preview to re-pin, copy, or save past captures — plus pinning local image files directly.",
-        f5t: "Delayed Capture & Auto-Save", f5d: "3-second delayed capture for dropdown menus and tooltips, plus optional auto-save folder with strftime filename templates.",
-        f6t: "Native Install & Clean Uninstall", f6d: "Native installers for Windows, macOS, and Linux with system tray, global shortcuts, autostart, and bilingual Chinese/English UI.",
-        instTitle: "Install & Uninstall", instSub: "Grab the native package for your OS from GitHub Releases and install or uninstall cleanly.",
-        instWinDesc: "Download SnapPin_*_x64-setup.exe or .msi and run it. Uninstall anytime from Windows Settings → Apps.",
-        instMacDesc: "Download SnapPin_*_universal.dmg (Apple Silicon & Intel) and drag SnapPin to Applications. Grant Screen Recording permission on first capture.",
-        instLinuxDesc: "Available as .deb (Ubuntu / Debian), .rpm (Fedora / RHEL), and portable .AppImage:",
-        scTitle: "Keyboard Shortcuts", scSub: "Customize all global shortcuts anytime in Settings.",
-        scColKey: "Shortcut / Action", scColDesc: "Result",
-        sc1: "Region capture (window snap + pixel magnifier)",
-        sc2: "Pin image from clipboard on top",
-        sc3: "Hide / show all floating pins",
-        sc4: "Copy hovered pixel HEX / RGB while selecting",
-        sc5: "Zoom pin / adjust pin opacity",
-        sc6: "Rotate, flip H/V, lock position, click-through, reset",
-        sc7: "Close a pin or cancel capture",
+        navFeatures: "Features", navInstall: "Install",
+        h1: "Keep a screenshot in sight, dismiss it when you’re done.",
+        lead: "SnapPin is a quiet, lightweight screenshot and pin utility. Grab a region or window, add quick markup, and float it above every other window. Native 3–5 MB installers for Windows, macOS, and Linux.",
+        dlWin: "Download for Windows", dlMac: "Download for macOS (Universal)", dlLinux: "Download for Linux", dlGeneric: "Download Latest",
+        viewSource: "GitHub", alsoFor: "All platforms:",
+        demoHint: "Drag on the canvas below to crop & pin, or drag / scroll-zoom the floating pin",
+        demoReset: "Reset", demoPin: "Pin on top", demoCancel: "Cancel",
+        demoFoot: "Try it: drag any area and click “Pin on top”. Scroll on a pin to zoom, double-click to close.",
+        demoOpacity: "Pin opacity", demoPinned: "Pinned! Drag it around, scroll to zoom, or double-click to close.",
+        c1t: "Selection and color picking in one stroke",
+        c1d: "Hovering snaps to window bounds automatically (hold Alt to ignore) and captures in exact physical pixels. A built-in 15×11 pixel magnifier lets you press C for HEX or Shift+C for RGB without opening another tool, plus a 3-second delayed capture for menus and tooltips.",
+        c1s1: "Window-bound snap", c1s2: "Physical-pixel HiDPI", c1s3: "Live pixel magnifier", c1s4: "One-key HEX / RGB", c1s5: "3-second delay",
+        c2t: "Ten focused annotation tools",
+        c2d: "Not a bloated image editor—just the essentials for explaining a bug or reviewing a layout. Hit Enter to pin, Ctrl+C to copy, or Ctrl+S to save; every annotation (including mosaic redaction) stays movable and undoable.",
+        c2s1: "Rect / Ellipse", c2s2: "Line / Arrow", c2s3: "Pen / Highlighter", c2s4: "Reversible mosaic", c2s5: "Numbered steps", c2s6: "Inline text",
+        c3t: "Floating pins built for side-by-side work",
+        c3d: "Keep an API response, Figma spec, terminal trace, or local image file above your editor. Zoom with the mouse wheel, dial opacity with Ctrl+wheel for overlay comparisons, rotate or flip, lock in place, enable click-through, or hide/show every pin with one shortcut.",
+        c3s1: "Wheel zoom & Ctrl+wheel opacity", c3s2: "Rotate & flip H/V", c3s3: "Lock & click-through", c3s4: "Hide / show all pins", c3s5: "Pin from clipboard or file",
+        c4t: "Small by architecture, clean to remove",
+        c4d: "Written in Rust with Tauri 2 using your OS’s built-in WebView—no bundled Chromium. Includes a thumbnail history gallery, optional auto-save templates, one-click shortcut presets, and English/Chinese UI. Zero accounts, zero telemetry.",
+        c4s1: "~3–5 MB installers", c4s2: "Thumbnail history", c4s3: "Auto-save templates", c4s4: "Bilingual EN / 中文", c4s5: "MIT licensed",
+        instTitle: "Install & Uninstall", instSub: "Every installer is built automatically by GitHub Actions.",
+        instWin: "Run SnapPin_*_x64-setup.exe or .msi to install. Uninstall anytime from Windows Settings → Apps.",
+        instMac: "Open the Universal .dmg (Apple Silicon & Intel) and drag SnapPin to Applications. Grant Screen Recording on first capture.",
+        instLinux: "Available as native .deb and .rpm packages, plus a portable .AppImage:",
+        copy: "Copy", copied: "Copied",
+        kmTitle: "Shortcuts", kmSub: "Pick a one-click preset (Snipaste F1/F3, Default, Alt Quick) or record any key combo in Settings.",
+        k1: "Capture region / window", k2: "Pin from clipboard", k3: "Hide / show all pins",
+        k4: "Copy HEX / RGB while selecting", k5: "Zoom pin / adjust opacity",
+        k6: "Rotate · Flip · Lock · Click-through · Reset", k7: "Close pin / cancel",
       }
     };
 
+    const ua = navigator.userAgent.toLowerCase();
+    const detectedOS = ua.includes("mac") ? "mac" : ua.includes("linux") ? "linux" : "win";
     let lang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
-    function renderLang() {
-      const d = DICT[lang];
+
+    function applyLang() {
+      const d = STR[lang];
       document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n];
       });
+      const dlKey = detectedOS === "mac" ? "dlMac" : detectedOS === "linux" ? "dlLinux" : "dlWin";
+      document.getElementById("primaryDlText").textContent = d[dlKey];
       document.getElementById("langBtn").textContent = lang === "zh" ? "EN" : "中文";
+      if (detectedOS === "mac") {
+        document.getElementById("kCapture").innerHTML = "<kbd>Ctrl</kbd><kbd>⌘</kbd><kbd>A</kbd>";
+        document.getElementById("kPin").innerHTML = "<kbd>Ctrl</kbd><kbd>⌘</kbd><kbd>P</kbd>";
+        document.getElementById("kToggle").innerHTML = "<kbd>Ctrl</kbd><kbd>⌘</kbd><kbd>H</kbd>";
+      }
     }
     document.getElementById("langBtn").addEventListener("click", () => {
       lang = lang === "zh" ? "en" : "zh";
-      renderLang();
+      applyLang();
     });
-    renderLang();
+    applyLang();
 
-    // Auto-select visitor's OS tab
-    const ua = navigator.userAgent.toLowerCase();
-    const defTab = ua.includes("mac") ? "mac" : ua.includes("linux") ? "linux" : "win";
-    function selectTab(id) {
-      document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === id));
-      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + id));
+    // OS switcher
+    function setOS(os) {
+      document.querySelectorAll(".seg button").forEach((b) => b.classList.toggle("active", b.dataset.os === os));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "os-" + os));
     }
-    document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => selectTab(t.dataset.tab)));
-    selectTab(defTab);
+    document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => setOS(b.dataset.os)));
+    setOS(detectedOS);
+
+    document.getElementById("copyLinux").addEventListener("click", (e) => {
+      const cmd = "sudo apt install ./SnapPin_1.0.0_amd64.deb\nsudo apt remove snap-pin";
+      navigator.clipboard?.writeText(cmd);
+      e.target.textContent = STR[lang].copied;
+      setTimeout(() => (e.target.textContent = STR[lang].copy), 1400);
+    });
+
+    // 2. Interactive SnapPin Playground (real canvas crop, pixel magnifier, draggable/zoomable pins)
+    const stage = document.getElementById("stage");
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const mag = document.getElementById("demoMag");
+    const magC = document.getElementById("demoMagC");
+    const magCtx = magC.getContext("2d");
+    const magDot = document.getElementById("demoMagDot");
+    const magHex = document.getElementById("demoMagHex");
+    const demoBar = document.getElementById("demoBar");
+    const opSlider = document.getElementById("opSlider");
+    const opVal = document.getElementById("opVal");
+
+    let base = document.createElement("canvas");
+    let bctx = base.getContext("2d");
+    let W = 0, H = 0;
+    let sel = null, dragging = false, sx = 0, sy = 0;
+    let pinOpacity = 0.95;
+
+    function drawDesktopScene() {
+      const rect = stage.getBoundingClientRect();
+      W = Math.max(320, Math.round(rect.width));
+      H = Math.max(260, Math.round(rect.height));
+      canvas.width = W; canvas.height = H;
+      base.width = W; base.height = H;
+
+      // Calm daylight workspace canvas
+      bctx.fillStyle = "#f2f1ed";
+      bctx.fillRect(0, 0, W, H);
+      // Subtle dot grid
+      bctx.fillStyle = "#dcdad3";
+      for (let y = 18; y < H; y += 20) {
+        for (let x = 18; x < W; x += 20) bctx.fillRect(x, y, 1.5, 1.5);
+      }
+
+      // Left card: design palette + typography spec (great for testing color picker & crop!)
+      const card1W = Math.min(310, W * 0.42);
+      roundRect(bctx, 28, 28, card1W, H - 56, 10, "#ffffff", "#e2e0d8");
+      bctx.fillStyle = "#171716";
+      bctx.font = "600 14px -apple-system, BlinkMacSystemFont, sans-serif";
+      bctx.fillText("Color Tokens · Design Spec", 46, 58);
+      bctx.fillStyle = "#7c7b75";
+      bctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
+      bctx.fillText("Hover or drag across swatches to inspect", 46, 78);
+
+      const swatches = [
+        ["#2563EB", "Primary"], ["#0EA5E9", "Cyan"], ["#10B981", "Success"],
+        ["#F59E0B", "Amber"], ["#EF4444", "Coral"], ["#18181B", "Ink"],
+      ];
+      const swW = (card1W - 56) / 3;
+      swatches.forEach(([col, name], i) => {
+        const cx = 46 + (i % 3) * (swW + 10);
+        const cy = 98 + Math.floor(i / 3) * 72;
+        roundRect(bctx, cx, cy, swW, 42, 7, col, null);
+        bctx.fillStyle = "#171716";
+        bctx.font = "600 10.5px ui-monospace, Menlo, monospace";
+        bctx.fillText(col, cx + 2, cy + 56);
+        bctx.fillStyle = "#85847e";
+        bctx.font = "10px -apple-system, sans-serif";
+        bctx.fillText(name, cx + 2, cy + 67);
+      });
+
+      // Sample mini chart at bottom of left card
+      const barY = H - 96;
+      const bars = [26, 44, 34, 56, 48, 64, 52];
+      bars.forEach((bh, i) => {
+        roundRect(bctx, 46 + i * 28, barY + (64 - bh), 18, bh, 4, i === 5 ? "#2563EB" : "#dbeafe", null);
+      });
+
+      // Right card: API / code snippet
+      const card2X = 28 + card1W + 20;
+      const card2W = W - card2X - 28;
+      if (card2W > 180) {
+        roundRect(bctx, card2X, 28, card2W, H - 56, 10, "#191918", "#2d2d2a");
+        bctx.fillStyle = "#8e8d87";
+        bctx.font = "11px ui-monospace, Menlo, monospace";
+        bctx.fillText("settings.json", card2X + 18, 54);
+        const lines = [
+          ["{", "#a9a8a1"],
+          ['  "captureHotkey": "F1",', "#7dd3fc"],
+          ['  "pinHotkey": "F3",', "#7dd3fc"],
+          ['  "togglePinsHotkey": "Shift+F3",', "#7dd3fc"],
+          ['  "showMagnifier": true,', "#86efac"],
+          ['  "detectWindows": true,', "#86efac"],
+          ['  "copyOnPin": true', "#86efac"],
+          ["}", "#a9a8a1"],
+        ];
+        bctx.font = "12.5px ui-monospace, Menlo, monospace";
+        lines.forEach(([txt, col], idx) => {
+          bctx.fillStyle = col;
+          bctx.fillText(txt, card2X + 18, 86 + idx * 24);
+        });
+      }
+      renderScene();
+    }
+
+    function roundRect(c, x, y, w, h, r, fill, stroke) {
+      c.beginPath();
+      c.roundRect(x, y, w, h, r);
+      if (fill) { c.fillStyle = fill; c.fill(); }
+      if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1; c.stroke(); }
+    }
+
+    function renderScene() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(base, 0, 0);
+      if (sel && sel.w > 4 && sel.h > 4) {
+        ctx.save();
+        ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
+        ctx.beginPath();
+        ctx.rect(0, 0, W, H);
+        ctx.rect(sel.x, sel.y, sel.w, sel.h);
+        ctx.fill("evenodd");
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(sel.x + 0.5, sel.y + 0.5, sel.w - 1, sel.h - 1);
+        ctx.fillStyle = "#171716";
+        ctx.fillRect(sel.x, Math.max(4, sel.y - 22), 78, 18);
+        ctx.fillStyle = "#fff";
+        ctx.font = "11px ui-monospace, Menlo, monospace";
+        ctx.fillText(`${Math.round(sel.w)} × ${Math.round(sel.h)}`, sel.x + 6, Math.max(16, sel.y - 9));
+        ctx.restore();
+      }
+    }
+
+    function showBar() {
+      if (!sel || sel.w < 12 || sel.h < 12) { demoBar.style.display = "none"; return; }
+      demoBar.style.display = "flex";
+      const left = Math.min(W - 150, Math.max(8, sel.x + sel.w - 140));
+      const top = sel.y + sel.h + 8 < H - 38 ? sel.y + sel.h + 8 : Math.max(8, sel.y - 38);
+      demoBar.style.left = left + "px";
+      demoBar.style.top = top + "px";
+    }
+
+    function createPinFromRect(r, posX, posY) {
+      const cut = document.createElement("canvas");
+      cut.width = Math.round(r.w); cut.height = Math.round(r.h);
+      cut.getContext("2d").drawImage(base, r.x, r.y, r.w, r.h, 0, 0, cut.width, cut.height);
+
+      const el = document.createElement("div");
+      el.className = "demo-pin";
+      el.style.width = cut.width + "px";
+      el.style.height = cut.height + "px";
+      el.style.left = Math.min(W - cut.width - 10, Math.max(10, posX)) + "px";
+      el.style.top = Math.min(H - cut.height - 10, Math.max(10, posY)) + "px";
+      el.style.opacity = String(pinOpacity);
+
+      const img = document.createElement("img");
+      img.src = cut.toDataURL("image/png");
+      const tag = document.createElement("span");
+      tag.className = "demo-pin-tag";
+      tag.textContent = "100%";
+      const close = document.createElement("button");
+      close.className = "demo-pin-close";
+      close.textContent = "×";
+      close.addEventListener("click", (e) => { e.stopPropagation(); el.remove(); });
+      el.append(img, tag, close);
+
+      let scale = 1;
+      el.addEventListener("mousedown", (e) => {
+        if (e.target === close) return;
+        e.stopPropagation();
+        const ox = e.clientX - el.offsetLeft;
+        const oy = e.clientY - el.offsetTop;
+        const onMove = (ev) => {
+          el.style.left = Math.max(0, Math.min(W - 30, ev.clientX - ox)) + "px";
+          el.style.top = Math.max(0, Math.min(H - 30, ev.clientY - oy)) + "px";
+        };
+        const onUp = () => {
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+        };
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      });
+      el.addEventListener("dblclick", (e) => { e.stopPropagation(); el.remove(); });
+      el.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.ctrlKey || e.metaKey) {
+          pinOpacity = Math.max(0.2, Math.min(1, pinOpacity + (e.deltaY < 0 ? 0.05 : -0.05)));
+          opSlider.value = String(Math.round(pinOpacity * 100));
+          opVal.textContent = opSlider.value + "%";
+          document.querySelectorAll(".demo-pin").forEach((p) => (p.style.opacity = String(pinOpacity)));
+        } else {
+          scale = Math.max(0.55, Math.min(1.6, scale * (e.deltaY < 0 ? 1.08 : 1 / 1.08)));
+          el.style.width = Math.round(cut.width * scale) + "px";
+          el.style.height = Math.round(cut.height * scale) + "px";
+          tag.textContent = Math.round(scale * 100) + "%";
+        }
+      }, { passive: false });
+
+      stage.appendChild(el);
+    }
+
+    function updateMag(x, y) {
+      mag.style.display = "block";
+      const mx = x + 18 + 126 < W ? x + 18 : x - 144;
+      const my = y + 18 + 115 < H ? y + 18 : y - 125;
+      mag.style.left = Math.max(6, mx) + "px";
+      mag.style.top = Math.max(6, my) + "px";
+
+      magCtx.imageSmoothingEnabled = false;
+      magCtx.fillStyle = "#000";
+      magCtx.fillRect(0, 0, 126, 84);
+      magCtx.drawImage(base, x - 9, y - 6, 18, 12, 0, 0, 126, 84);
+      magCtx.strokeStyle = "rgba(255,255,255,0.4)";
+      magCtx.strokeRect(9 * 7, 6 * 7, 7, 7);
+
+      const px = bctx.getImageData(Math.max(0, Math.min(W - 1, Math.floor(x))), Math.max(0, Math.min(H - 1, Math.floor(y))), 1, 1).data;
+      const hex = "#" + [px[0], px[1], px[2]].map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+      magDot.style.background = hex;
+      magHex.textContent = hex;
+    }
+
+    canvas.addEventListener("mousedown", (e) => {
+      const r = stage.getBoundingClientRect();
+      sx = e.clientX - r.left; sy = e.clientY - r.top;
+      dragging = true;
+      sel = { x: sx, y: sy, w: 0, h: 0 };
+      demoBar.style.display = "none";
+      renderScene();
+    });
+
+    stage.addEventListener("mousemove", (e) => {
+      if (e.target.closest(".demo-pin") || e.target.closest("#demoBar")) {
+        mag.style.display = "none";
+        return;
+      }
+      const r = stage.getBoundingClientRect();
+      const x = Math.max(0, Math.min(W, e.clientX - r.left));
+      const y = Math.max(0, Math.min(H, e.clientY - r.top));
+      if (dragging) {
+        sel = { x: Math.min(sx, x), y: Math.min(sy, y), w: Math.abs(x - sx), h: Math.abs(y - sy) };
+        renderScene();
+      }
+      updateMag(x, y);
+    });
+
+    stage.addEventListener("mouseleave", () => { mag.style.display = "none"; });
+
+    window.addEventListener("mouseup", () => {
+      if (!dragging) return;
+      dragging = false;
+      if (sel && sel.w > 12 && sel.h > 12) showBar();
+      else { sel = null; demoBar.style.display = "none"; renderScene(); }
+    });
+
+    document.getElementById("demoPinBtn").addEventListener("click", () => {
+      if (!sel) return;
+      createPinFromRect(sel, sel.x + 14, sel.y + 14);
+      sel = null; demoBar.style.display = "none";
+      renderScene();
+      document.getElementById("demoStatus").textContent = STR[lang].demoPinned;
+    });
+
+    document.getElementById("demoCancelBtn").addEventListener("click", () => {
+      sel = null; demoBar.style.display = "none"; renderScene();
+    });
+
+    opSlider.addEventListener("input", () => {
+      pinOpacity = parseInt(opSlider.value, 10) / 100;
+      opVal.textContent = opSlider.value + "%";
+      document.querySelectorAll(".demo-pin").forEach((p) => (p.style.opacity = String(pinOpacity)));
+    });
+
+    function seedInitialPin() {
+      document.querySelectorAll(".demo-pin").forEach((p) => p.remove());
+      sel = null; demoBar.style.display = "none";
+      renderScene();
+      // Place one crisp example pin so visitors see the floating pin immediately
+      if (W > 520) {
+        createPinFromRect({ x: 42, y: 92, w: 196, h: 144 }, W - 236, H - 178);
+      }
+    }
+
+    document.getElementById("resetDemo").addEventListener("click", seedInitialPin);
+    window.addEventListener("resize", () => { drawDesktopScene(); });
+    drawDesktopScene();
+    seedInitialPin();
   </script>
 </body>
 </html>

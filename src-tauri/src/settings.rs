@@ -88,12 +88,9 @@ impl Settings {
 
     pub fn sanitize(&mut self) {
         let d = Settings::default();
-        if self.capture_hotkey.trim().is_empty() {
-            self.capture_hotkey = d.capture_hotkey;
-        }
-        if self.pin_hotkey.trim().is_empty() {
-            self.pin_hotkey = d.pin_hotkey;
-        }
+        self.capture_hotkey = self.capture_hotkey.trim().to_string();
+        self.pin_hotkey = self.pin_hotkey.trim().to_string();
+        self.toggle_pins_hotkey = self.toggle_pins_hotkey.trim().to_string();
         if self.file_name_template.trim().is_empty() {
             self.file_name_template = d.file_name_template;
         }
