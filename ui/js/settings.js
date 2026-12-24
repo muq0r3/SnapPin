@@ -23,7 +23,7 @@
       togglePinsHotkey: isMac ? "Ctrl+Cmd+H" : "Ctrl+Alt+H",
     };
     return [
-      { id: "snipaste", labelKey: "hkPresetSnipaste", values: { captureHotkey: "F1", pinHotkey: "F3", togglePinsHotkey: "Shift+F3" } },
+      { id: "fn", labelKey: "hkPresetFn", values: { captureHotkey: "F1", pinHotkey: "F3", togglePinsHotkey: "Shift+F3" } },
       { id: "default", labelKey: "hkPresetDefault", values: { captureHotkey: def.captureHotkey, pinHotkey: def.pinHotkey, togglePinsHotkey: def.togglePinsHotkey } },
       { id: "alt", labelKey: "hkPresetAlt", values: { captureHotkey: "Alt+A", pinHotkey: "Alt+P", togglePinsHotkey: "Alt+H" } },
     ];

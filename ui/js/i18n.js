@@ -54,7 +54,7 @@ window.I18N = {
 
     secHotkeys: "全局快捷键",
     hkPresets: "一键方案",
-    hkPresetSnipaste: "Snipaste 习惯 (F1 / F3)",
+    hkPresetFn: "功能键 (F1 / F3)",
     hkPresetDefault: "默认方案",
     hkPresetAlt: "Alt 快捷 (Alt+A / P)",
     hkTip: "点击快捷键框直接录制，支持 F1–F12 单键或组合键，即时生效。录制时按 Backspace 清空，Esc 取消。",
@@ -167,7 +167,7 @@ window.I18N = {
 
     secHotkeys: "Global Shortcuts",
     hkPresets: "Quick presets",
-    hkPresetSnipaste: "Snipaste (F1 / F3)",
+    hkPresetFn: "Function keys (F1 / F3)",
     hkPresetDefault: "Default",
     hkPresetAlt: "Alt Quick (Alt+A / P)",
     hkTip: "Click any box to record (supports single F1–F12 / PrintScreen or combos) — applies instantly. Backspace clears, Esc cancels.",
