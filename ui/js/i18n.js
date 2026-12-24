@@ -227,9 +227,21 @@ window.I18N = {
   }
 };
 
+const IS_MAC = /mac/i.test(navigator.platform || navigator.userAgent);
+
 window.t = function(lang, key, vars) {
   const dict = window.I18N[lang === "zh" ? "zh" : "en"];
   let s = dict[key] ?? window.I18N.en[key] ?? key;
+  if (IS_MAC) {
+    s = s
+      .replaceAll("Ctrl+V / Cmd+V", "⌘V")
+      .replaceAll("Ctrl+", "⌘")
+      .replaceAll("Alt+A / P", "⌥A / ⌥P")
+      .replaceAll("Alt 快捷", "Option 快捷")
+      .replaceAll("Alt Quick", "Option Quick")
+      .replaceAll("按住 Alt", "按住 Option")
+      .replaceAll("hold Alt", "hold Option");
+  }
   if (vars) {
     for (const [k, v] of Object.entries(vars)) {
       s = s.replaceAll(`{${k}}`, String(v));

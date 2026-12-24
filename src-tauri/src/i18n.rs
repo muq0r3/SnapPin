@@ -27,9 +27,15 @@ pub fn tr(lang: &str, key: &str) -> &'static str {
         "hotkey_failed" => if zh { "部分快捷键注册失败（可能被其他程序占用），可在设置中修改：" } else { "Some hotkeys could not be registered (maybe used by another app). Change them in Settings: " },
         "open_failed" => if zh { "无法打开图片：" } else { "Could not open image: " },
         "images" => if zh { "图片" } else { "Images" },
-        "ctx_copy" => if zh { "复制图片    Ctrl+C" } else { "Copy image    Ctrl+C" },
-        "ctx_save" => if zh { "另存为…    Ctrl+S" } else { "Save as…    Ctrl+S" },
-        "ctx_dup" => if zh { "复制为新贴图    Ctrl+D" } else { "Duplicate pin    Ctrl+D" },
+        "ctx_copy" => if cfg!(target_os = "macos") {
+            if zh { "复制图片    ⌘C" } else { "Copy image    ⌘C" }
+        } else if zh { "复制图片    Ctrl+C" } else { "Copy image    Ctrl+C" },
+        "ctx_save" => if cfg!(target_os = "macos") {
+            if zh { "另存为…    ⌘S" } else { "Save as…    ⌘S" }
+        } else if zh { "另存为…    Ctrl+S" } else { "Save as…    Ctrl+S" },
+        "ctx_dup" => if cfg!(target_os = "macos") {
+            if zh { "复制为新贴图    ⌘D" } else { "Duplicate pin    ⌘D" }
+        } else if zh { "复制为新贴图    Ctrl+D" } else { "Duplicate pin    Ctrl+D" },
         "ctx_transform" => if zh { "旋转 / 翻转" } else { "Rotate / Flip" },
         "ctx_rot_cw" => if zh { "顺时针旋转 90°    R" } else { "Rotate 90° CW    R" },
         "ctx_rot_ccw" => if zh { "逆时针旋转 90°    Shift+R" } else { "Rotate 90° CCW    Shift+R" },

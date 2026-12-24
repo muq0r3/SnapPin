@@ -21,11 +21,11 @@ Keep a screenshot in front of you while you work. Capture a region or window, ma
 ## Highlights
 
 - **Cross-platform & installable**: Native installers for Windows (`.exe` / `.msi`), macOS (Universal `.dmg`), and Linux (`.deb` / `.rpm` / `.AppImage`) — install and uninstall cleanly like any native app.
-- **Smart region capture**: Auto-detects window bounds on hover (hold `Alt` to ignore), supports multi-monitor physical-pixel captures, and offers a **3-second delayed capture** from the tray.
+- **Smart region capture**: Auto-detects window bounds on hover (hold `Alt` / `Option` to ignore), supports multi-monitor physical-pixel captures, and offers a **3-second delayed capture** from the tray.
 - **Pixel magnifier & color picker**: Live 15×11 zoomed preview while selecting; press `C` to copy `#RRGGBB` or `Shift+C` to copy `rgb(...)`.
-- **10 lightweight annotation tools**: Select/move, rectangle, ellipse, line, arrow, pen, highlighter, reversible mosaic brush, auto-incrementing numbered step badges, and inline text — with undo/redo (`Ctrl+Z` / `Ctrl+Y`).
+- **10 lightweight annotation tools**: Select/move, rectangle, ellipse, line, arrow, pen, highlighter, reversible mosaic brush, auto-incrementing numbered step badges, and inline text — with undo/redo (`Ctrl/Cmd+Z` / `Ctrl/Cmd+Y`).
 - **Flexible floating pins**:
-  - Drag to move, mouse wheel to zoom, `Ctrl+wheel` to adjust opacity (`15%–100%`).
+  - Drag to move, scroll to zoom, `Ctrl/Cmd+Scroll` to adjust opacity (`15%–100%`).
   - Rotate 90° (`R` / `Shift+R`), flip horizontally/vertically (`H` / `V`), reset (`0`).
   - Lock position (`L`), toggle always-on-top (`T`), toggle border (`B`), and **click-through mode** (`X`, undo from tray).
   - Global shortcut to hide/show all pins at once.
@@ -37,12 +37,12 @@ Keep a screenshot in front of you while you work. Capture a region or window, ma
 
 | Shortcut / Action | Result |
 | --- | --- |
-| `Ctrl+Alt+A` (`Ctrl+Cmd+A` on macOS) | Capture region / window |
-| `Ctrl+Alt+P` (`Ctrl+Cmd+P` on macOS) | Pin image from clipboard |
-| `Ctrl+Alt+H` (`Ctrl+Cmd+H` on macOS) | Hide / show all pins |
+| `Ctrl+Alt+A` (macOS: `⌃⌘A`) | Capture region / window |
+| `Ctrl+Alt+P` (macOS: `⌃⌘P`) | Pin image from clipboard |
+| `Ctrl+Alt+H` (macOS: `⌃⌘H`) | Hide / show all pins |
 | `C` / `Shift+C` (while selecting) | Copy hovered pixel HEX / RGB color |
-| `Enter` / `Ctrl+C` / `Ctrl+S` (in editor) | Pin / Copy / Save |
-| `Wheel` / `Ctrl+Wheel` (on a pin) | Zoom / adjust opacity |
+| `Enter` / `Ctrl+C` (`⌘C`) / `Ctrl+S` (`⌘S`) | Pin / Copy / Save in editor |
+| `Scroll` / `Ctrl+Scroll` (`⌘+Scroll`) | Zoom / adjust pin opacity |
 | `R` · `H` · `V` · `L` · `T` · `X` · `B` · `0` | Rotate, flip, lock, topmost, click-through, border, reset |
 | Double-click / `Esc` | Close pin or cancel capture |
 

@@ -530,51 +530,50 @@
 
         <div class="panel active" id="os-win">
           <p data-i18n="instWin">运行 <code>SnapPin_*_x64-setup.exe</code> 或 <code>.msi</code> 完成安装；需要卸载时直接在「设置 → 应用」中卸载 SnapPin 即可。</p>
-          <div class="codebox" data-copy="winget / installer"># 安装：双击 SnapPin_1.0.1_x64-setup.exe（或 .msi）
-# 卸载：Windows 设置 → 应用 → SnapPin → 卸载</div>
+          <div class="codebox" id="codeWin"></div>
         </div>
 
         <div class="panel" id="os-mac">
           <p data-i18n="instMac">打开 Universal <code>.dmg</code>（原生支持 Apple Silicon 与 Intel），将 SnapPin 拖入 Applications；首次截图需在「系统设置 → 隐私与安全性 → 录屏」勾选授权。</p>
-          <div class="codebox"># 安装：打开 SnapPin_1.0.1_universal.dmg 拖入 /Applications
-# 卸载：将 /Applications/SnapPin.app 移入废纸篓</div>
+          <div class="codebox" id="codeMac"></div>
         </div>
 
         <div class="panel" id="os-linux">
           <p data-i18n="instLinux">提供 <code>.deb</code>、<code>.rpm</code> 原生系统包与便携 <code>.AppImage</code>：</p>
-          <div class="codebox"><button class="copy-btn" id="copyLinux" data-i18n="copy">复制</button>sudo apt install ./SnapPin_1.0.1_amd64.deb
-sudo apt remove snap-pin
-
-# Fedora / RHEL
-sudo dnf install ./SnapPin-1.0.1-1.x86_64.rpm
-sudo dnf remove snap-pin</div>
+          <div class="codebox"><button class="copy-btn" id="copyLinux" data-i18n="copy">复制</button><span id="codeLinux"></span></div>
         </div>
       </div>
 
       <div>
-        <h2 data-i18n="kmTitle">常用快捷键</h2>
-        <p class="sub" data-i18n="kmSub">设置里内置「Snipaste 习惯 (F1/F3)」「默认」「Alt」等一键方案，也可直接按键录制。</p>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px">
+          <h2 data-i18n="kmTitle" style="margin:0">常用快捷键</h2>
+          <div class="seg" style="margin:0" role="tablist">
+            <button class="active" data-km="winlinux">Win / Linux</button>
+            <button data-km="mac">macOS</button>
+          </div>
+        </div>
+        <p class="sub" id="kmSub"></p>
 
         <div class="keymap">
           <div class="keyrow">
             <span data-i18n="k1">区域截图 / 窗口捕捉</span>
-            <span class="keys" id="kCapture"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>A</kbd></span>
+            <span class="keys" id="kCapture"></span>
           </div>
           <div class="keyrow">
             <span data-i18n="k2">剪贴板图片贴图</span>
-            <span class="keys" id="kPin"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>P</kbd></span>
+            <span class="keys" id="kPin"></span>
           </div>
           <div class="keyrow">
             <span data-i18n="k3">隐藏 / 显示全部贴图</span>
-            <span class="keys" id="kToggle"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>H</kbd></span>
+            <span class="keys" id="kToggle"></span>
           </div>
           <div class="keyrow">
             <span data-i18n="k4">选区时复制 HEX / RGB 色值</span>
-            <span class="keys"><kbd>C</kbd> / <kbd>Shift</kbd><kbd>C</kbd></span>
+            <span class="keys" id="kColor"></span>
           </div>
           <div class="keyrow">
             <span data-i18n="k5">缩放贴图 / 调节不透明度</span>
-            <span class="keys"><kbd>Wheel</kbd> / <kbd>Ctrl</kbd><kbd>Wheel</kbd></span>
+            <span class="keys" id="kWheel"></span>
           </div>
           <div class="keyrow">
             <span data-i18n="k6">旋转 · 翻转 · 锁定 · 穿透 · 重置</span>
@@ -614,14 +613,14 @@ sudo dnf remove snap-pin</div>
         demoFoot: "提示：拖选任意区域后点击「贴图置顶」，在贴图上滚动滚轮可缩放，双击关闭。",
         demoOpacity: "贴图不透明度", demoPinned: "已生成悬浮贴图，可拖动、滚轮缩放或双击关闭。",
         c1t: "选区与取色，一步到位",
-        c1d: "呼出截图后，鼠标悬停自动吸附窗口边界（按住 Alt 临时忽略），按显示器物理像素精准截取。内置 15×11 像素放大镜与实时取色器，不用另开取色软件，按 C 即可复制 HEX，Shift+C 复制 RGB；托盘还提供 3 秒延时截图，方便截取下拉菜单与悬停提示。",
+        c1d: "呼出截图后，鼠标悬停自动吸附窗口边界（按住 Alt / Option 临时忽略），按显示器物理像素精准截取。内置 15×11 像素放大镜与实时取色器，不用另开取色软件，按 C 即可复制 HEX，Shift+C 复制 RGB；托盘还提供 3 秒延时截图，方便截取下拉菜单与悬停提示。",
         c1s1: "窗口边界自动识别", c1s2: "多屏物理像素截取", c1s3: "实时像素放大镜", c1s4: "HEX / RGB 一键取色", c1s5: "3 秒延时截图",
         c2t: "刚好够用的 10 种标注",
-        c2d: "不做臃肿的图片编辑器，只保留沟通和记录最常用的工具。标注完毕直接按 Enter 贴图、Ctrl+C 复制或 Ctrl+S 保存，全程键盘就能完成；所有标注（包括马赛克）均可随时选中移动或撤销重做。",
+        c2d: "不做臃肿的图片编辑器，只保留沟通和记录最常用的工具。标注完毕直接按 Enter 贴图、Ctrl/Cmd+C 复制或 Ctrl/Cmd+S 保存，全程键盘就能完成；所有标注（包括马赛克）均可随时选中移动或撤销重做。",
         c2s1: "矩形 / 椭圆", c2s2: "直线 / 箭头", c2s3: "画笔 / 荧光笔", c2s4: "可撤销马赛克", c2s5: "自动递增序号圆标", c2s6: "行内文字",
         c3t: "悬浮贴图，对照写代码与设计",
-        c3d: "把接口文档、设计稿、终端报错或本地图片直接钉在最前。滚轮平滑缩放，Ctrl+滚轮调节不透明度以便半透明叠图比对；支持 90° 旋转、水平/垂直翻转、锁定位置防误触、鼠标穿透，以及用全局快捷键一键藏起或恢复所有贴图。",
-        c3s1: "滚轮缩放 / Ctrl+滚轮透明", c3s2: "旋转与水平/垂直翻转", c3s3: "位置锁定 / 鼠标穿透", c3s4: "一键隐藏或显示全部", c3s5: "支持本地图片与剪贴板贴图",
+        c3d: "把接口文档、设计稿、终端报错或本地图片直接钉在最前。滚轮平滑缩放，Ctrl/Cmd+滚轮调节不透明度以便半透明叠图比对；支持 90° 旋转、水平/垂直翻转、锁定位置防误触、鼠标穿透，以及用全局快捷键一键藏起或恢复所有贴图。",
+        c3s1: "滚轮缩放 / 透明叠图", c3s2: "旋转与水平/垂直翻转", c3s3: "位置锁定 / 鼠标穿透", c3s4: "一键隐藏或显示全部", c3s5: "支持本地图片与剪贴板贴图",
         c4t: "天生轻巧，装卸干净",
         c4d: "核心用 Rust 编写，界面依托各系统自带 WebView（Tauri 2），不捆绑浏览器内核。包含缩略图历史窗口、可选自动保存目录与 strftime 文件名模板、一键快捷键方案切换和中英双语界面。无账号、无后台云服务、无遥测。",
         c4s1: "安装包 ~3–5 MB", c4s2: "缩略图历史画廊", c4s3: "可选自动保存模板", c4s4: "中英双语跟随系统", c4s5: "MIT 开源",
@@ -629,8 +628,14 @@ sudo dnf remove snap-pin</div>
         instWin: "运行 SnapPin_*_x64-setup.exe 或 .msi 完成安装；需要卸载时直接在「设置 → 应用」中卸载 SnapPin 即可。",
         instMac: "打开 Universal .dmg（原生支持 Apple Silicon 与 Intel），将 SnapPin 拖入 Applications；首次截图需在「系统设置 → 隐私与安全性 → 录屏」勾选授权。",
         instLinux: "提供 .deb、.rpm 原生系统包与便携 .AppImage：",
+        codeWin: "# 安装：双击 SnapPin_1.0.1_x64-setup.exe（或 .msi）\n# 卸载：Windows 设置 → 应用 → SnapPin → 卸载",
+        codeMac: "# 安装：打开 SnapPin_1.0.1_universal.dmg 拖入 /Applications\n# 卸载：将 /Applications/SnapPin.app 移入废纸篓",
+        codeLinux: "# Ubuntu / Debian\nsudo apt install ./SnapPin_1.0.1_amd64.deb\nsudo apt remove snap-pin\n\n# Fedora / RHEL\nsudo dnf install ./SnapPin-1.0.1-1.x86_64.rpm\nsudo dnf remove snap-pin",
         copy: "复制", copied: "已复制",
-        kmTitle: "常用快捷键", kmSub: "设置里内置「Snipaste 习惯 (F1/F3)」「默认」「Alt」等一键方案，也可直接按键录制。",
+        kmTitle: "常用快捷键",
+        kmSubWin: "设置里内置「Snipaste 习惯 (F1/F3)」「默认」「Alt」一键方案，也可直接按键录制。",
+        kmSubMac: "设置里内置「Snipaste 习惯 (F1/F3)」「默认 (⌃⌘)」「Option (⌥)」一键方案，也可直接按键录制。",
+        wheelWord: "滚轮",
         k1: "区域截图 / 窗口捕捉", k2: "剪贴板图片贴图", k3: "隐藏 / 显示全部贴图",
         k4: "选区时复制 HEX / RGB 色值", k5: "缩放贴图 / 调节不透明度",
         k6: "旋转 · 翻转 · 锁定 · 穿透 · 重置", k7: "关闭贴图 / 取消截图",
@@ -646,14 +651,14 @@ sudo dnf remove snap-pin</div>
         demoFoot: "Try it: drag any area and click “Pin on top”. Scroll on a pin to zoom, double-click to close.",
         demoOpacity: "Pin opacity", demoPinned: "Pinned! Drag it around, scroll to zoom, or double-click to close.",
         c1t: "Selection and color picking in one stroke",
-        c1d: "Hovering snaps to window bounds automatically (hold Alt to ignore) and captures in exact physical pixels. A built-in 15×11 pixel magnifier lets you press C for HEX or Shift+C for RGB without opening another tool, plus a 3-second delayed capture for menus and tooltips.",
+        c1d: "Hovering snaps to window bounds automatically (hold Alt / Option to ignore) and captures in exact physical pixels. A built-in 15×11 pixel magnifier lets you press C for HEX or Shift+C for RGB without opening another tool, plus a 3-second delayed capture for menus and tooltips.",
         c1s1: "Window-bound snap", c1s2: "Physical-pixel HiDPI", c1s3: "Live pixel magnifier", c1s4: "One-key HEX / RGB", c1s5: "3-second delay",
         c2t: "Ten focused annotation tools",
-        c2d: "Not a bloated image editor—just the essentials for explaining a bug or reviewing a layout. Hit Enter to pin, Ctrl+C to copy, or Ctrl+S to save; every annotation (including mosaic redaction) stays movable and undoable.",
+        c2d: "Not a bloated image editor—just the essentials for explaining a bug or reviewing a layout. Hit Enter to pin, Ctrl/Cmd+C to copy, or Ctrl/Cmd+S to save; every annotation (including mosaic redaction) stays movable and undoable.",
         c2s1: "Rect / Ellipse", c2s2: "Line / Arrow", c2s3: "Pen / Highlighter", c2s4: "Reversible mosaic", c2s5: "Numbered steps", c2s6: "Inline text",
         c3t: "Floating pins built for side-by-side work",
-        c3d: "Keep an API response, Figma spec, terminal trace, or local image file above your editor. Zoom with the mouse wheel, dial opacity with Ctrl+wheel for overlay comparisons, rotate or flip, lock in place, enable click-through, or hide/show every pin with one shortcut.",
-        c3s1: "Wheel zoom & Ctrl+wheel opacity", c3s2: "Rotate & flip H/V", c3s3: "Lock & click-through", c3s4: "Hide / show all pins", c3s5: "Pin from clipboard or file",
+        c3d: "Keep an API response, Figma spec, terminal trace, or local image file above your editor. Zoom with the mouse wheel, dial opacity with Ctrl/Cmd+scroll for overlay comparisons, rotate or flip, lock in place, enable click-through, or hide/show every pin with one shortcut.",
+        c3s1: "Scroll zoom & opacity overlay", c3s2: "Rotate & flip H/V", c3s3: "Lock & click-through", c3s4: "Hide / show all pins", c3s5: "Pin from clipboard or file",
         c4t: "Small by architecture, clean to remove",
         c4d: "Written in Rust with Tauri 2 using your OS’s built-in WebView—no bundled Chromium. Includes a thumbnail history gallery, optional auto-save templates, one-click shortcut presets, and English/Chinese UI. Zero accounts, zero telemetry.",
         c4s1: "~3–5 MB installers", c4s2: "Thumbnail history", c4s3: "Auto-save templates", c4s4: "Bilingual EN / 中文", c4s5: "MIT licensed",
@@ -661,8 +666,14 @@ sudo dnf remove snap-pin</div>
         instWin: "Run SnapPin_*_x64-setup.exe or .msi to install. Uninstall anytime from Windows Settings → Apps.",
         instMac: "Open the Universal .dmg (Apple Silicon & Intel) and drag SnapPin to Applications. Grant Screen Recording on first capture.",
         instLinux: "Available as native .deb and .rpm packages, plus a portable .AppImage:",
+        codeWin: "# Install: run SnapPin_1.0.1_x64-setup.exe (or .msi)\n# Uninstall: Windows Settings → Apps → SnapPin → Uninstall",
+        codeMac: "# Install: open SnapPin_1.0.1_universal.dmg and drag to /Applications\n# Uninstall: move /Applications/SnapPin.app to Trash",
+        codeLinux: "# Ubuntu / Debian\nsudo apt install ./SnapPin_1.0.1_amd64.deb\nsudo apt remove snap-pin\n\n# Fedora / RHEL\nsudo dnf install ./SnapPin-1.0.1-1.x86_64.rpm\nsudo dnf remove snap-pin",
         copy: "Copy", copied: "Copied",
-        kmTitle: "Shortcuts", kmSub: "Pick a one-click preset (Snipaste F1/F3, Default, Alt Quick) or record any key combo in Settings.",
+        kmTitle: "Shortcuts",
+        kmSubWin: "Includes one-click presets (Snipaste F1/F3, Default, Alt Quick) or record any combo in Settings.",
+        kmSubMac: "Includes one-click presets (Snipaste F1/F3, Default ⌃⌘, Option ⌥) or record any combo in Settings.",
+        wheelWord: "Scroll",
         k1: "Capture region / window", k2: "Pin from clipboard", k3: "Hide / show all pins",
         k4: "Copy HEX / RGB while selecting", k5: "Zoom pin / adjust opacity",
         k6: "Rotate · Flip · Lock · Click-through · Reset", k7: "Close pin / cancel",
@@ -672,6 +683,30 @@ sudo dnf remove snap-pin</div>
     const ua = navigator.userAgent.toLowerCase();
     const detectedOS = ua.includes("mac") ? "mac" : ua.includes("linux") ? "linux" : "win";
     let lang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+    let currentOS = detectedOS;
+
+    function renderKeymap() {
+      const d = STR[lang];
+      const isMacView = currentOS === "mac";
+      const w = d.wheelWord;
+      document.querySelectorAll("[data-km]").forEach((b) => {
+        b.classList.toggle("active", (b.dataset.km === "mac") === isMacView);
+      });
+      document.getElementById("kmSub").textContent = isMacView ? d.kmSubMac : d.kmSubWin;
+      if (isMacView) {
+        document.getElementById("kCapture").innerHTML = "<kbd>⌃</kbd><kbd>⌘</kbd><kbd>A</kbd>";
+        document.getElementById("kPin").innerHTML = "<kbd>⌃</kbd><kbd>⌘</kbd><kbd>P</kbd>";
+        document.getElementById("kToggle").innerHTML = "<kbd>⌃</kbd><kbd>⌘</kbd><kbd>H</kbd>";
+        document.getElementById("kColor").innerHTML = "<kbd>C</kbd> / <kbd>⇧</kbd><kbd>C</kbd>";
+        document.getElementById("kWheel").innerHTML = `<kbd>${w}</kbd> / <kbd>⌘</kbd><kbd>${w}</kbd>`;
+      } else {
+        document.getElementById("kCapture").innerHTML = "<kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>A</kbd>";
+        document.getElementById("kPin").innerHTML = "<kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>P</kbd>";
+        document.getElementById("kToggle").innerHTML = "<kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>H</kbd>";
+        document.getElementById("kColor").innerHTML = "<kbd>C</kbd> / <kbd>Shift</kbd><kbd>C</kbd>";
+        document.getElementById("kWheel").innerHTML = `<kbd>${w}</kbd> / <kbd>Ctrl</kbd><kbd>${w}</kbd>`;
+      }
+    }
 
     function applyLang() {
       const d = STR[lang];
@@ -679,27 +714,31 @@ sudo dnf remove snap-pin</div>
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n];
       });
+      document.getElementById("codeWin").textContent = d.codeWin;
+      document.getElementById("codeMac").textContent = d.codeMac;
+      document.getElementById("codeLinux").textContent = d.codeLinux;
       const dlKey = detectedOS === "mac" ? "dlMac" : detectedOS === "linux" ? "dlLinux" : "dlWin";
       document.getElementById("primaryDlText").textContent = d[dlKey];
       document.getElementById("langBtn").textContent = lang === "zh" ? "EN" : "中文";
-      if (detectedOS === "mac") {
-        document.getElementById("kCapture").innerHTML = "<kbd>Ctrl</kbd><kbd>⌘</kbd><kbd>A</kbd>";
-        document.getElementById("kPin").innerHTML = "<kbd>Ctrl</kbd><kbd>⌘</kbd><kbd>P</kbd>";
-        document.getElementById("kToggle").innerHTML = "<kbd>Ctrl</kbd><kbd>⌘</kbd><kbd>H</kbd>";
-      }
+      renderKeymap();
     }
     document.getElementById("langBtn").addEventListener("click", () => {
       lang = lang === "zh" ? "en" : "zh";
       applyLang();
     });
-    applyLang();
 
-    // OS switcher
+    // OS switcher (syncs install tabs and shortcut table!)
     function setOS(os) {
-      document.querySelectorAll(".seg button").forEach((b) => b.classList.toggle("active", b.dataset.os === os));
+      currentOS = os;
+      document.querySelectorAll(".seg button[data-os]").forEach((b) => b.classList.toggle("active", b.dataset.os === os));
       document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "os-" + os));
+      renderKeymap();
     }
-    document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => setOS(b.dataset.os)));
+    document.querySelectorAll(".seg button[data-os]").forEach((b) => b.addEventListener("click", () => setOS(b.dataset.os)));
+    document.querySelectorAll(".seg button[data-km]").forEach((b) => b.addEventListener("click", () => {
+      setOS(b.dataset.km === "mac" ? "mac" : (detectedOS === "linux" ? "linux" : "win"));
+    }));
+    applyLang();
     setOS(detectedOS);
 
     document.getElementById("copyLinux").addEventListener("click", (e) => {
